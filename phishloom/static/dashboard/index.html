@@ -1,0 +1,532 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Phishloom — Operator Dashboard</title>
+<style>
+:root{
+  --bg:#09090f;--surface:#111119;--surface2:#18181f;--border:rgba(255,255,255,.07);
+  --text:#e2e2ee;--muted:#6a6a8a;--accent:#ff5c35;--cyan:#00d4ff;--green:#00e58a;
+  --yellow:#ffc04a;--red:#ff3b3b;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:-apple-system,system-ui,sans-serif;background:var(--bg);color:var(--text);min-height:100vh}
+a{color:inherit;text-decoration:none}
+
+/* TOPBAR */
+.topbar{height:52px;background:var(--surface);border-bottom:1px solid var(--border);display:flex;align-items:center;padding:0 24px;gap:16px;position:sticky;top:0;z-index:100}
+.logo{font-size:18px;font-weight:800;letter-spacing:-0.5px}
+.logo span{color:var(--accent)}
+.topbar-right{margin-left:auto;display:flex;align-items:center;gap:12px}
+.status-dot{width:8px;height:8px;border-radius:50%;background:var(--green);animation:pulse 2s infinite}
+@keyframes pulse{0%,100%{opacity:1}50%{opacity:.4}}
+.status-text{font-size:12px;color:var(--muted)}
+.refresh-btn{font-size:12px;color:var(--muted);background:var(--surface2);border:1px solid var(--border);border-radius:6px;padding:5px 12px;cursor:pointer;transition:all .2s}.refresh-btn:hover{border-color:var(--accent);color:var(--accent)}
+.key-input{width:150px;font-size:12px;font-family:var(--font-mono);color:var(--text);background:var(--surface2);border:1px solid var(--border);border-radius:6px;padding:5px 10px;outline:none;transition:border-color .2s}
+.key-input:focus{border-color:var(--accent)}
+.key-input::placeholder{color:var(--muted);font-family:var(--font-sans)}
+
+/* LAYOUT */
+.main{padding:24px;max-width:1280px;margin:0 auto}
+.section-header{display:flex;align-items:center;justify-content:space-between;margin-bottom:16px}
+.section-title{font-size:13px;font-weight:700;letter-spacing:1px;text-transform:uppercase;color:var(--muted)}
+.btn{display:inline-flex;align-items:center;gap:6px;padding:7px 14px;border-radius:6px;font-size:12px;font-weight:600;cursor:pointer;border:none;transition:all .2s;letter-spacing:.3px}
+.btn-primary{background:var(--accent);color:#fff}
+.btn-primary:hover{background:#e84d2a}
+.btn-ghost{background:transparent;color:var(--muted);border:1px solid var(--border)}
+.btn-ghost:hover{border-color:var(--cyan);color:var(--cyan)}
+.btn-danger{background:rgba(255,59,59,.15);color:var(--red);border:1px solid rgba(255,59,59,.25)}
+.btn-danger:hover{background:rgba(255,59,59,.25)}
+.btn-sm{padding:4px 10px;font-size:11px}
+
+/* CARDS */
+.card{background:var(--surface);border:1px solid var(--border);border-radius:10px;padding:20px}
+.grid-4{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:24px}
+.grid-2{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+@media(max-width:900px){.grid-4{grid-template-columns:repeat(2,1fr)}.grid-2{grid-template-columns:1fr}}
+
+/* METRIC CARD */
+.metric-card{background:var(--surface);border:1px solid var(--border);border-radius:10px;padding:16px 20px}
+.metric-label{font-size:11px;font-weight:600;letter-spacing:.8px;text-transform:uppercase;color:var(--muted);margin-bottom:8px}
+.metric-val{font-size:32px;font-weight:800;letter-spacing:-1px;color:#fff}
+.metric-sub{font-size:12px;color:var(--muted);margin-top:4px}
+
+/* BADGE */
+.badge{display:inline-flex;align-items:center;gap:4px;padding:3px 10px;border-radius:100px;font-size:11px;font-weight:600}
+.badge-draft{background:rgba(255,255,255,.06);color:var(--muted)}
+.badge-armed{background:rgba(255,192,74,.12);color:var(--yellow)}
+.badge-active{background:rgba(0,229,138,.12);color:var(--green)}
+.badge-monitoring{background:rgba(0,212,255,.12);color:var(--cyan)}
+.badge-closed{background:rgba(255,255,255,.04);color:var(--muted)}
+
+/* TABLE */
+.table-wrap{overflow-x:auto}
+table{width:100%;border-collapse:collapse;font-size:13px}
+th{text-align:left;padding:9px 12px;border-bottom:1px solid var(--border);color:var(--muted);font-weight:600;font-size:11px;text-transform:uppercase;letter-spacing:.5px;white-space:nowrap}
+td{padding:10px 12px;border-bottom:1px solid rgba(255,255,255,.03);vertical-align:middle}
+tr:hover td{background:rgba(255,255,255,.02)}
+tr:last-child td{border-bottom:none}
+.campaign-row{cursor:pointer}
+
+/* EVENTS */
+.events-list{display:flex;flex-direction:column;gap:6px;max-height:400px;overflow-y:auto}
+.event-item{display:flex;align-items:flex-start;gap:10px;padding:9px 12px;border-radius:6px;background:var(--surface2);font-size:12px}
+.event-type{font-weight:700;min-width:140px;flex-shrink:0}
+.event-target{color:var(--muted);flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.event-time{color:var(--muted);flex-shrink:0;font-size:11px}
+
+/* DETAIL PANEL */
+.detail-panel{display:none}
+.detail-panel.open{display:block}
+.back-btn{font-size:12px;color:var(--muted);cursor:pointer;margin-bottom:16px;display:inline-flex;align-items:center;gap:6px}
+.back-btn:hover{color:var(--accent)}
+.progress-bar-wrap{width:100%;height:4px;background:var(--surface2);border-radius:100px;overflow:hidden;margin-top:8px}
+.progress-bar{height:100%;border-radius:100px}
+
+/* EMPTY */
+.empty{text-align:center;padding:48px;color:var(--muted);font-size:14px}
+
+/* MODAL */
+.modal-overlay{position:fixed;inset:0;background:rgba(0,0,0,.7);z-index:200;display:none;align-items:center;justify-content:center}
+.modal-overlay.open{display:flex}
+.modal{background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:28px;max-width:400px;width:90%}
+.modal-title{font-size:16px;font-weight:700;color:#fff;margin-bottom:8px}
+.modal-body{font-size:14px;color:var(--muted);line-height:1.6;margin-bottom:20px}
+.modal-actions{display:flex;gap:10px;justify-content:flex-end}
+
+/* TOAST */
+.toast{position:fixed;bottom:24px;right:24px;background:var(--surface);border:1px solid var(--border);border-radius:8px;padding:12px 18px;font-size:13px;z-index:300;transform:translateY(80px);opacity:0;transition:all .3s}
+.toast.show{transform:translateY(0);opacity:1}
+.toast.success{border-color:rgba(0,229,138,.3);color:var(--green)}
+.toast.error{border-color:rgba(255,59,59,.3);color:var(--red)}
+
+/* CHECKLIST MODAL */
+.checklist-section{margin-bottom:16px}
+.checklist-section-title{font-size:11px;font-weight:700;letter-spacing:1px;text-transform:uppercase;color:var(--muted);margin-bottom:8px}
+.checklist-item{display:flex;align-items:flex-start;gap:8px;padding:6px 0;font-size:13px;color:var(--text);border-bottom:1px solid rgba(255,255,255,.04)}
+.checklist-item:last-child{border-bottom:none}
+.checklist-item input[type=checkbox]{accent-color:var(--accent);margin-top:2px;flex-shrink:0}
+</style>
+</head>
+<body>
+
+<div class="topbar">
+  <div class="logo">Phish<span>Labs</span></div>
+  <div style="font-size:12px;color:var(--muted)">Operator Dashboard</div>
+  <div class="topbar-right">
+    <input class="key-input" id="api-key" type="password" placeholder="API key" autocomplete="off" spellcheck="false">
+    <div class="status-dot" id="status-dot"></div>
+    <div class="status-text" id="status-text">connecting…</div>
+    <button class="refresh-btn" onclick="refresh()">↻ Refresh</button>
+    <button class="btn btn-ghost btn-sm" onclick="showChecklist()">Checklist</button>
+  </div>
+</div>
+
+<div class="main">
+
+  <!-- Campaign List View -->
+  <div id="list-view">
+    <div class="grid-4" id="global-metrics">
+      <div class="metric-card"><div class="metric-label">Campaigns</div><div class="metric-val" id="gm-campaigns">—</div></div>
+      <div class="metric-card"><div class="metric-label">Active</div><div class="metric-val" id="gm-active" style="color:var(--green)">—</div></div>
+      <div class="metric-card"><div class="metric-label">Total Targets</div><div class="metric-val" id="gm-targets">—</div></div>
+      <div class="metric-card"><div class="metric-label">Total Submits</div><div class="metric-val" id="gm-submits" style="color:var(--accent)">—</div></div>
+    </div>
+
+    <div class="section-header">
+      <div class="section-title">Campaigns</div>
+    </div>
+    <div class="card">
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Name</th><th>Scenario</th><th>Status</th>
+              <th>Targets</th><th>Opens</th><th>Clicks</th><th>Submits</th>
+              <th>Created</th><th>Actions</th>
+            </tr>
+          </thead>
+          <tbody id="campaigns-tbody">
+            <tr><td colspan="9" class="empty">Loading campaigns…</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <!-- Campaign Detail View -->
+  <div id="detail-view" class="detail-panel">
+    <div class="back-btn" onclick="showList()">← Back to campaigns</div>
+
+    <div class="grid-4" id="detail-metrics" style="margin-bottom:24px"></div>
+
+    <div class="grid-2">
+      <div>
+        <div class="section-header">
+          <div class="section-title">Targets</div>
+          <div style="display:flex;gap:8px">
+            <button class="btn btn-ghost btn-sm" onclick="downloadCsv()">⬇ CSV</button>
+            <button class="btn btn-ghost btn-sm" onclick="downloadEvidence()">⬇ Evidence ZIP</button>
+          </div>
+        </div>
+        <div class="card">
+          <div class="table-wrap">
+            <table>
+              <thead><tr><th>Email</th><th>Open</th><th>Clicked</th><th>Submitted</th><th>Training</th></tr></thead>
+              <tbody id="targets-tbody"><tr><td colspan="5" class="empty">Loading…</td></tr></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <div>
+        <div class="section-header">
+          <div class="section-title">Live Events</div>
+          <button class="btn btn-danger btn-sm" onclick="confirmStop()">⏹ Emergency Stop</button>
+        </div>
+        <div class="card">
+          <div class="events-list" id="events-list">
+            <div class="empty">No events yet.</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+</div>
+
+<!-- Confirm Stop Modal -->
+<div class="modal-overlay" id="stop-modal">
+  <div class="modal">
+    <div class="modal-title">Emergency Stop</div>
+    <div class="modal-body">Ini akan segera menutup campaign, teardown Evilginx phishlet, dan invalidate semua tracking. Tindakan ini tidak bisa dibatalkan.</div>
+    <div class="modal-actions">
+      <button class="btn btn-ghost" onclick="closeModal()">Cancel</button>
+      <button class="btn btn-danger" onclick="executeStop()">Stop Campaign</button>
+    </div>
+  </div>
+</div>
+
+<!-- Checklist Modal -->
+<div class="modal-overlay" id="checklist-modal" style="align-items:flex-start;padding:24px;overflow-y:auto">
+  <div class="modal" style="max-width:560px;width:100%;max-height:85vh;overflow-y:auto">
+    <div class="modal-title">Pre-Engagement Checklist</div>
+    <div id="checklist-body" style="margin-bottom:20px"></div>
+    <div class="modal-actions">
+      <button class="btn btn-ghost" onclick="document.getElementById('checklist-modal').classList.remove('open')">Close</button>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+const API = '';
+let campaigns = [];
+let activeCampaignId = null;
+let refreshTimer = null;
+
+// ---- Event type colors ----
+const ET_COLOR = {
+  email_sent: '#6a6a8a', pixel_opened: '#00d4ff', css_opened: '#00aacc',
+  asset_loaded: '#0088aa', link_clicked: '#ffc04a', qr_scanned: '#ffaa20',
+  attachment_opened: '#ff9900', cred_submitted: '#ff5c35', session_captured: '#ff3b3b',
+  training_acknowledged: '#00e58a', reported: '#cc44ff', callback_initiated: '#ff6688',
+};
+
+function colorFor(et) { return ET_COLOR[et] || '#6a6a8a'; }
+
+// ---- Toast ----
+function toast(msg, type = 'success') {
+  const el = document.getElementById('toast');
+  el.textContent = msg;
+  el.className = 'toast show ' + type;
+  setTimeout(() => el.className = 'toast', 3000);
+}
+
+// ---- API helpers ----
+let API_KEY = localStorage.getItem('phishloom_api_key') || '';
+
+async function api(path, opts = {}) {
+  const headers = new Headers(opts.headers || {});
+  if (API_KEY) headers.set('X-API-Key', API_KEY);
+  const r = await fetch(API + path, { ...opts, headers });
+  if (!r.ok) throw new Error(await r.text());
+  return r;
+}
+
+async function apiJson(path, opts = {}) {
+  return (await api(path, opts)).json();
+}
+
+// ---- Status check ----
+async function checkStatus() {
+  try {
+    await apiJson('/api/health');
+    document.getElementById('status-dot').style.background = 'var(--green)';
+    document.getElementById('status-text').textContent = 'online';
+  } catch {
+    document.getElementById('status-dot').style.background = 'var(--red)';
+    document.getElementById('status-text').textContent = 'unreachable';
+  }
+}
+
+// ---- Badge ----
+function badgeHtml(status) {
+  return `<span class="badge badge-${status}">${status.toUpperCase()}</span>`;
+}
+
+// ---- Campaign list ----
+async function loadCampaigns() {
+  try {
+    campaigns = await apiJson('/api/v1/campaigns');
+    renderCampaigns();
+    renderGlobalMetrics();
+  } catch (e) {
+    document.getElementById('campaigns-tbody').innerHTML =
+      `<tr><td colspan="9" class="empty">Error: ${e.message}</td></tr>`;
+  }
+}
+
+function renderGlobalMetrics() {
+  document.getElementById('gm-campaigns').textContent = campaigns.length;
+  document.getElementById('gm-active').textContent = campaigns.filter(c => c.status === 'active').length;
+  const targets = campaigns.reduce((s, c) => s + (c.metrics?.total_targets || 0), 0);
+  const submits = campaigns.reduce((s, c) => s + (c.metrics?.creds_submitted || 0), 0);
+  document.getElementById('gm-targets').textContent = targets;
+  document.getElementById('gm-submits').textContent = submits;
+}
+
+function renderCampaigns() {
+  const tbody = document.getElementById('campaigns-tbody');
+  if (!campaigns.length) {
+    tbody.innerHTML = '<tr><td colspan="9" class="empty">No campaigns yet. Create one via API.</td></tr>';
+    return;
+  }
+  tbody.innerHTML = campaigns.map(c => {
+    const m = c.metrics || {};
+    const opens = (m.emails_opened || 0) + (m.untracked_opens || 0);
+    const d = c.created_at ? c.created_at.split('T')[0] : '—';
+    return `<tr class="campaign-row" onclick="openCampaign('${c.id}')">
+      <td><strong>${esc(c.name)}</strong><br><span style="font-size:11px;color:var(--muted)">${c.id.slice(0,8)}</span></td>
+      <td style="font-size:12px;color:var(--muted)">${esc(c.scenario_type)}</td>
+      <td>${badgeHtml(c.status)}</td>
+      <td>${m.total_targets || 0}</td>
+      <td>${opens}</td>
+      <td>${m.links_clicked || 0}</td>
+      <td style="color:var(--accent);font-weight:700">${m.creds_submitted || 0}</td>
+      <td style="font-size:12px;color:var(--muted)">${d}</td>
+      <td onclick="event.stopPropagation()" style="white-space:nowrap">
+        ${actionBtns(c)}
+      </td>
+    </tr>`;
+  }).join('');
+}
+
+function actionBtns(c) {
+  const parts = [];
+  if (c.status === 'draft' || c.status === 'armed') {
+    parts.push(`<button class="btn btn-ghost btn-sm" onclick="armCampaign('${c.id}')">Arm</button>`);
+  }
+  if (c.status === 'armed') {
+    parts.push(`<button class="btn btn-primary btn-sm" onclick="launchCampaign('${c.id}')">Launch</button>`);
+  }
+  if (c.status === 'active' || c.status === 'monitoring') {
+    parts.push(`<button class="btn btn-ghost btn-sm" onclick="closeCampaign('${c.id}')">Close</button>`);
+  }
+  parts.push(`<a href="/api/v1/campaigns/${c.id}/export/csv" class="btn btn-ghost btn-sm">CSV</a>`);
+  return parts.join(' ');
+}
+
+// ---- Campaign detail ----
+async function openCampaign(id) {
+  activeCampaignId = id;
+  document.getElementById('list-view').style.display = 'none';
+  document.getElementById('detail-view').classList.add('open');
+  await loadDetail();
+  if (refreshTimer) clearInterval(refreshTimer);
+  refreshTimer = setInterval(loadDetail, 15000);
+}
+
+function showList() {
+  if (refreshTimer) clearInterval(refreshTimer);
+  activeCampaignId = null;
+  document.getElementById('detail-view').classList.remove('open');
+  document.getElementById('list-view').style.display = '';
+  loadCampaigns();
+}
+
+async function loadDetail() {
+  if (!activeCampaignId) return;
+  try {
+    const [campaign, events] = await Promise.all([
+      apiJson(`/api/v1/campaigns/${activeCampaignId}`),
+      apiJson(`/api/v1/campaigns/${activeCampaignId}/events`),
+    ]);
+    renderDetailMetrics(campaign);
+    renderTargetRows(campaign, events);
+    renderEvents(events);
+  } catch (e) {
+    toast('Error loading detail: ' + e.message, 'error');
+  }
+}
+
+function renderDetailMetrics(c) {
+  const m = c.metrics || {};
+  const grid = document.getElementById('detail-metrics');
+  const items = [
+    { label: 'Status', val: c.status.toUpperCase(), color: c.status === 'active' ? 'var(--green)' : '' },
+    { label: 'Targets', val: m.total_targets || 0 },
+    { label: 'Opens', val: (m.emails_opened || 0) + (m.untracked_opens || 0), color: 'var(--cyan)' },
+    { label: 'Submitted', val: m.creds_submitted || 0, color: 'var(--accent)' },
+  ];
+  grid.innerHTML = items.map(i =>
+    `<div class="metric-card"><div class="metric-label">${i.label}</div>
+     <div class="metric-val" style="${i.color ? 'color:'+i.color : ''}">${i.val}</div></div>`
+  ).join('');
+}
+
+async function renderTargetRows(campaign, events) {
+  const tbody = document.getElementById('targets-tbody');
+  // Aggregate events per target
+  const byTarget = {};
+  for (const e of events) {
+    if (!byTarget[e.target_id]) byTarget[e.target_id] = new Set();
+    byTarget[e.target_id].add(e.event_type);
+  }
+  // Get targets
+  let targets = [];
+  try {
+    targets = await apiJson(`/api/v1/targets?campaign_id=${activeCampaignId}`);
+  } catch {
+    targets = Object.keys(byTarget).map(id => ({ id, email: id }));
+  }
+  if (!targets.length) {
+    tbody.innerHTML = '<tr><td colspan="5" class="empty">No targets.</td></tr>';
+    return;
+  }
+  tbody.innerHTML = targets.map(t => {
+    const evts = byTarget[t.id] || new Set();
+    const opened = evts.has('pixel_opened') || evts.has('css_opened') ? '✓' : (
+      evts.has('link_clicked') || evts.has('cred_submitted') ? '~' : '—'
+    );
+    const openColor = opened === '✓' ? 'var(--green)' : opened === '~' ? 'var(--yellow)' : 'var(--muted)';
+    const clicked = evts.has('link_clicked') || evts.has('qr_scanned') ? '<span style="color:var(--yellow)">✓</span>' : '<span style="color:var(--muted)">—</span>';
+    const submitted = evts.has('cred_submitted') ? '<span style="color:var(--accent);font-weight:700">✓</span>' : '<span style="color:var(--muted)">—</span>';
+    const training = evts.has('training_acknowledged') ? '<span style="color:var(--green)">✓</span>' : '<span style="color:var(--muted)">—</span>';
+    return `<tr>
+      <td style="font-size:12px">${esc(t.email)}</td>
+      <td style="color:${openColor};font-weight:700">${opened}</td>
+      <td>${clicked}</td>
+      <td>${submitted}</td>
+      <td>${training}</td>
+    </tr>`;
+  }).join('');
+}
+
+function renderEvents(events) {
+  const list = document.getElementById('events-list');
+  if (!events.length) { list.innerHTML = '<div class="empty">No events yet.</div>'; return; }
+  const recent = events.slice(-40).reverse();
+  list.innerHTML = recent.map(e => {
+    const ts = e.timestamp ? e.timestamp.split('T')[1]?.slice(0,8) : '';
+    return `<div class="event-item">
+      <div class="event-type" style="color:${colorFor(e.event_type)}">${e.event_type}</div>
+      <div class="event-target">${esc(e.target_id?.slice(0,16) || '?')}</div>
+      <div class="event-time">${ts}</div>
+    </div>`;
+  }).join('');
+}
+
+// ---- Actions ----
+async function armCampaign(id) {
+  try {
+    await apiJson(`/api/v1/campaigns/${id}/arm`, {method:'POST'});
+    toast('Campaign armed'); loadCampaigns();
+  } catch(e) { toast('Arm failed: ' + e.message, 'error'); }
+}
+
+async function launchCampaign(id) {
+  try {
+    await apiJson(`/api/v1/campaigns/${id}/launch`, {method:'POST'});
+    toast('Campaign launched'); loadCampaigns();
+  } catch(e) { toast('Launch failed: ' + e.message, 'error'); }
+}
+
+async function closeCampaign(id) {
+  try {
+    await apiJson(`/api/v1/campaigns/${id}/close`, {method:'POST'});
+    toast('Campaign closed'); loadCampaigns();
+  } catch(e) { toast('Close failed: ' + e.message, 'error'); }
+}
+
+function confirmStop() { document.getElementById('stop-modal').classList.add('open'); }
+function closeModal() { document.getElementById('stop-modal').classList.remove('open'); }
+
+async function executeStop() {
+  closeModal();
+  try {
+    await apiJson(`/api/v1/campaigns/${activeCampaignId}/emergency-stop`, {method:'POST'});
+    toast('Campaign stopped'); showList();
+  } catch(e) { toast('Stop failed: ' + e.message, 'error'); }
+}
+
+function downloadCsv() {
+  window.location = `${API}/api/v1/campaigns/${activeCampaignId}/export/csv`;
+}
+
+function downloadEvidence() {
+  window.location = `${API}/api/v1/campaigns/${activeCampaignId}/evidence`;
+}
+
+// ---- Checklist ----
+async function showChecklist() {
+  const modal = document.getElementById('checklist-modal');
+  const body = document.getElementById('checklist-body');
+  body.innerHTML = '<div class="empty">Loading…</div>';
+  modal.classList.add('open');
+  try {
+    const data = await apiJson('/api/v1/engagement/checklist');
+    let html = '';
+    for (const [cat, items] of Object.entries(data.categories)) {
+      html += `<div class="checklist-section">
+        <div class="checklist-section-title">${esc(cat)}</div>`;
+      for (const item of items) {
+        html += `<div class="checklist-item">
+          <input type="checkbox" id="cl-${item.id}">
+          <label for="cl-${item.id}">${esc(item.item)}</label>
+        </div>`;
+      }
+      html += '</div>';
+    }
+    body.innerHTML = html;
+  } catch(e) { body.innerHTML = `<div class="empty">Error: ${e.message}</div>`; }
+}
+
+// ---- Utils ----
+function esc(s) {
+  if (!s) return '';
+  return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+}
+
+async function refresh() {
+  await checkStatus();
+  if (activeCampaignId) loadDetail(); else loadCampaigns();
+}
+
+// ---- Boot ----
+const keyInput = document.getElementById('api-key');
+keyInput.value = API_KEY;
+keyInput.addEventListener('change', function () {
+  API_KEY = keyInput.value.trim();
+  localStorage.setItem('phishloom_api_key', API_KEY);
+  refresh();
+});
+
+checkStatus();
+loadCampaigns();
+setInterval(checkStatus, 30000);
+</script>
+</body>
+</html>

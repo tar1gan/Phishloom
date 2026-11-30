@@ -1,0 +1,15 @@
+gophish:
+  url: "https://gophish:3333"
+  api_key: "YOUR_GOPHISH_API_KEY"
+  verify_ssl: false
+
+evilginx:
+  container: "evilginx"
+  db_path: "/evilginx/data.db"
+  poll_interval_seconds: 30
+
+tracking:
+  base_url: "https://tracking.example.com"
+
+database:
+  url: "sqlite+aiosqlite:///app/data/phishloom.db"

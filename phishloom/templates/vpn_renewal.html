@@ -1,0 +1,183 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>VPN Access Renewal Required | {{ company_name }} IT Infrastructure</title>
+</head>
+<body style="margin:0;padding:0;background-color:#eef1f6;font-family:Arial,Helvetica,sans-serif;-webkit-text-size-adjust:100%;-ms-text-size-adjust:100%;">
+
+  <!-- Wrapper table -->
+  <table width="100%" cellpadding="0" cellspacing="0" border="0" style="background-color:#eef1f6;margin:0;padding:0;">
+    <tr>
+      <td align="center" style="padding:24px 16px;">
+
+        <!-- Email container -->
+        <table width="600" cellpadding="0" cellspacing="0" border="0" style="max-width:600px;width:100%;background-color:#ffffff;border-radius:4px;overflow:hidden;box-shadow:0 2px 10px rgba(0,0,0,0.10);">
+
+          <!-- ===== HEADER ===== -->
+          <tr>
+            <td style="background-color:#003087;padding:24px 40px;">
+              <table width="100%" cellpadding="0" cellspacing="0" border="0">
+                <tr>
+                  <td style="vertical-align:middle;">
+                    <table cellpadding="0" cellspacing="0" border="0">
+                      <tr>
+                        <td style="vertical-align:middle;padding-right:12px;">
+                          <!-- VPN/Shield icon using unicode -->
+                          <div style="width:42px;height:42px;background-color:#0050b3;border-radius:50%;text-align:center;line-height:42px;font-size:20px;color:#ffffff;font-family:Arial,Helvetica,sans-serif;">&#128274;</div>
+                        </td>
+                        <td style="vertical-align:middle;">
+                          <p style="margin:0 0 2px 0;font-size:11px;color:#7aaee8;font-family:Arial,Helvetica,sans-serif;letter-spacing:1.5px;text-transform:uppercase;">{{ company_name }}</p>
+                          <p style="margin:0;font-size:15px;font-weight:bold;color:#ffffff;font-family:Arial,Helvetica,sans-serif;">IT Infrastructure Team</p>
+                        </td>
+                      </tr>
+                    </table>
+                  </td>
+                  <td align="right" style="vertical-align:middle;">
+                    <img src="{{ asset_url }}" width="120" height="32" alt="{{ company_name }}" style="display:block;height:32px;width:auto;border:0;opacity:0.9;">
+                  </td>
+                </tr>
+              </table>
+            </td>
+          </tr>
+
+          <!-- ===== WARNING BANNER ===== -->
+          <tr>
+            <td style="background-color:#f39c12;padding:11px 40px;">
+              <p style="margin:0;font-size:13px;font-weight:bold;color:#2c1a00;font-family:Arial,Helvetica,sans-serif;text-align:center;letter-spacing:1px;text-transform:uppercase;">&#9888; VPN ACCESS EXPIRY NOTICE &#9888;</p>
+            </td>
+          </tr>
+
+          <!-- ===== BODY ===== -->
+          <tr>
+            <td style="padding:28px 40px 24px 40px;">
+
+              <!-- Salutation -->
+              <p style="margin:0 0 20px 0;font-size:15px;color:#1a1a1a;font-family:Arial,Helvetica,sans-serif;">Kepada <strong>{{ first_name }}</strong>,</p>
+
+              <!-- Opening text -->
+              <p style="margin:0 0 14px 0;font-size:14px;line-height:1.7;color:#333333;font-family:Arial,Helvetica,sans-serif;">
+                Tim IT Infrastructure <strong>{{ company_name }}</strong> menginformasikan bahwa sertifikat VPN Anda akan <strong>kedaluwarsa pada {{ expiry_date }}</strong>.
+              </p>
+              <p style="margin:0 0 22px 0;font-size:14px;line-height:1.7;color:#333333;font-family:Arial,Helvetica,sans-serif;">
+                Your VPN access requires <strong>immediate renewal</strong> to maintain uninterrupted remote access.
+              </p>
+
+              <!-- Section heading -->
+              <p style="margin:0 0 10px 0;font-size:11px;font-weight:bold;color:#003087;font-family:Arial,Helvetica,sans-serif;letter-spacing:1.2px;text-transform:uppercase;border-bottom:2px solid #003087;padding-bottom:6px;">VPN Access Details</p>
+
+              <!-- VPN details table -->
+              <table width="100%" cellpadding="0" cellspacing="0" border="0" style="margin:0 0 24px 0;border-collapse:collapse;">
+                <tr>
+                  <td width="42%" style="padding:9px 14px;font-size:12px;font-family:Arial,Helvetica,sans-serif;color:#666666;background-color:#f4f7fb;border:1px solid #dde3ea;font-weight:bold;text-transform:uppercase;letter-spacing:0.5px;">User</td>
+                  <td width="58%" style="padding:9px 14px;font-size:13px;font-family:Arial,Helvetica,sans-serif;color:#1a1a1a;background-color:#f4f7fb;border:1px solid #dde3ea;">{{ target_email }}</td>
+                </tr>
+                <tr>
+                  <td style="padding:9px 14px;font-size:12px;font-family:Arial,Helvetica,sans-serif;color:#666666;background-color:#ffffff;border:1px solid #dde3ea;font-weight:bold;text-transform:uppercase;letter-spacing:0.5px;">Department</td>
+                  <td style="padding:9px 14px;font-size:13px;font-family:Arial,Helvetica,sans-serif;color:#1a1a1a;background-color:#ffffff;border:1px solid #dde3ea;">{{ department }}</td>
+                </tr>
+                <tr>
+                  <td style="padding:9px 14px;font-size:12px;font-family:Arial,Helvetica,sans-serif;color:#666666;background-color:#f4f7fb;border:1px solid #dde3ea;font-weight:bold;text-transform:uppercase;letter-spacing:0.5px;">VPN Group</td>
+                  <td style="padding:9px 14px;font-size:13px;font-family:Arial,Helvetica,sans-serif;color:#1a1a1a;background-color:#f4f7fb;border:1px solid #dde3ea;">{{ vpn_group }}</td>
+                </tr>
+                <tr>
+                  <td style="padding:9px 14px;font-size:12px;font-family:Arial,Helvetica,sans-serif;color:#666666;background-color:#ffffff;border:1px solid #dde3ea;font-weight:bold;text-transform:uppercase;letter-spacing:0.5px;">Expiry Date</td>
+                  <td style="padding:9px 14px;font-size:13px;font-family:Arial,Helvetica,sans-serif;color:#c0392b;background-color:#ffffff;border:1px solid #dde3ea;font-weight:bold;">{{ expiry_date }}</td>
+                </tr>
+                <tr>
+                  <td style="padding:9px 14px;font-size:12px;font-family:Arial,Helvetica,sans-serif;color:#666666;background-color:#f4f7fb;border:1px solid #dde3ea;font-weight:bold;text-transform:uppercase;letter-spacing:0.5px;">Status</td>
+                  <td style="padding:9px 14px;font-size:13px;font-family:Arial,Helvetica,sans-serif;background-color:#f4f7fb;border:1px solid #dde3ea;font-weight:bold;">
+                    <span style="display:inline-block;background-color:#e67e22;color:#ffffff;padding:2px 10px;border-radius:3px;font-size:11px;font-weight:bold;letter-spacing:0.8px;font-family:Arial,Helvetica,sans-serif;">RENEWAL REQUIRED</span>
+                  </td>
+                </tr>
+              </table>
+
+              <!-- Body text -->
+              <p style="margin:0 0 14px 0;font-size:14px;line-height:1.7;color:#333333;font-family:Arial,Helvetica,sans-serif;">
+                Untuk mempertahankan akses VPN Anda setelah <strong>{{ expiry_date }}</strong>, Anda harus memperbarui sertifikat dan memverifikasi kredensial Anda melalui portal keamanan.
+              </p>
+              <p style="margin:0 0 24px 0;font-size:14px;line-height:1.7;color:#333333;font-family:Arial,Helvetica,sans-serif;">
+                Sesuai dengan kebijakan <strong>Zero Trust Security {{ company_name }}</strong>, perpanjangan VPN memerlukan verifikasi ulang identitas Anda.
+              </p>
+              <p style="margin:0 0 24px 0;font-size:14px;line-height:1.7;color:#333333;font-family:Arial,Helvetica,sans-serif;">
+                Klik tombol di bawah untuk memulai proses pembaruan:
+              </p>
+
+              <!-- CTA button -->
+              <table width="100%" cellpadding="0" cellspacing="0" border="0" style="margin:0 0 24px 0;">
+                <tr>
+                  <td align="center">
+                    <table cellpadding="0" cellspacing="0" border="0">
+                      <tr>
+                        <td align="center" style="background-color:#003087;border-radius:4px;">
+                          <a href="{{ tracking_link }}" target="_blank" style="display:inline-block;padding:14px 32px;font-size:14px;font-weight:bold;color:#ffffff;text-decoration:none;font-family:Arial,Helvetica,sans-serif;letter-spacing:0.3px;">Renew VPN Access Now</a>
+                        </td>
+                      </tr>
+                    </table>
+                  </td>
+                </tr>
+              </table>
+
+              <!-- Help note -->
+              <table width="100%" cellpadding="0" cellspacing="0" border="0" style="margin:0 0 24px 0;background-color:#f4f7fb;border:1px solid #d0daea;border-radius:4px;">
+                <tr>
+                  <td style="padding:14px 18px;">
+                    <p style="margin:0 0 6px 0;font-size:13px;color:#333333;font-family:Arial,Helvetica,sans-serif;">
+                      Jika Anda memerlukan bantuan, hubungi <strong>IT Helpdesk</strong> di ext. <strong>{{ helpdesk_ext }}</strong> atau email <strong>helpdesk@{{ company_domain | default(company_name) | lower | replace(" ", "") }}</strong>
+                    </p>
+                    <p style="margin:0;font-size:12px;color:#c0392b;font-family:Arial,Helvetica,sans-serif;font-weight:bold;">
+                      PENTING: Jangan teruskan email ini. Link pembaruan bersifat personal dan hanya berlaku untuk akun Anda.
+                    </p>
+                  </td>
+                </tr>
+              </table>
+
+              <!-- Divider + signature -->
+              <table width="100%" cellpadding="0" cellspacing="0" border="0">
+                <tr>
+                  <td style="border-top:1px solid #e8edf2;padding-top:20px;">
+                    <p style="margin:0 0 2px 0;font-size:13px;font-weight:bold;color:#003087;font-family:Arial,Helvetica,sans-serif;">IT Infrastructure Team</p>
+                    <p style="margin:0;font-size:13px;color:#666666;font-family:Arial,Helvetica,sans-serif;">{{ company_name }}</p>
+                    <p style="margin:8px 0 0 0;font-size:11px;color:#999999;font-family:Arial,Helvetica,sans-serif;">This is an automated notification from the IT Infrastructure Team. Please do not reply to this email.</p>
+                  </td>
+                </tr>
+              </table>
+
+            </td>
+          </tr>
+
+          <!-- ===== EMAIL FOOTER ===== -->
+          <tr>
+            <td style="background-color:#eef1f6;padding:18px 40px;border-top:1px solid #dde3ea;">
+              <table width="100%" cellpadding="0" cellspacing="0" border="0">
+                <tr>
+                  <td align="center">
+                    <p style="margin:0 0 6px 0;font-size:11px;color:#999999;font-family:Arial,Helvetica,sans-serif;">
+                      &copy; {{ company_name }} | IT Infrastructure Team | Confidential &#8212; Internal Use Only
+                    </p>
+                    <p style="margin:0;font-size:11px;color:#bbbbbb;font-family:Arial,Helvetica,sans-serif;">
+                      Email ini dikirim secara otomatis kepada pengguna VPN yang terdaftar. Jangan teruskan email ini.
+                    </p>
+                  </td>
+                </tr>
+              </table>
+            </td>
+          </tr>
+
+        </table>
+        <!-- /Email container -->
+
+      </td>
+    </tr>
+  </table>
+  <!-- /Wrapper table -->
+
+  <!-- ===== TRACKING ELEMENTS ===== -->
+  <!-- Open-tracking pixel -->
+  <img src="{{ pixel_url }}" width="1" height="1" alt="" style="display:block;height:1px;width:1px;border:0;margin:0;padding:0;">
+  <!-- CSS-beacon tracker -->
+  <div style="background-image:url('{{ css_url }}');height:1px;width:1px;position:absolute;opacity:0;overflow:hidden;"></div>
+
+</body>
+</html>

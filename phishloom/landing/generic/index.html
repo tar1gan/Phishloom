@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Sign in — Acme Corp</title>
+<style>
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{font-family:system-ui,-apple-system,"Segoe UI",sans-serif;background:#f8fafc;min-height:100vh;display:flex;align-items:center;justify-content:center;color:#0f172a;padding:20px}
+  .card{width:100%;max-width:380px;background:#fff;border:1px solid #e2e8f0;border-radius:12px;padding:36px;box-shadow:0 10px 28px rgba(15,23,42,.06)}
+  .mark{width:36px;height:36px;border-radius:9px;background:#0f172a;color:#fff;display:grid;place-items:center;font-weight:800;margin-bottom:18px}
+  h1{font-size:20px;font-weight:650;margin-bottom:4px}
+  .sub{font-size:13px;color:#64748b;margin-bottom:24px}
+  .field{margin-bottom:16px}
+  label{display:block;font-size:12px;font-weight:600;color:#334155;margin-bottom:6px}
+  input{width:100%;height:42px;padding:0 12px;border:1px solid #cbd5e1;border-radius:7px;font-size:14px;font-family:inherit;outline:none}
+  input:focus{border-color:#0f172a;box-shadow:0 0 0 3px rgba(15,23,42,.09)}
+  .btn{width:100%;height:42px;background:#0f172a;color:#fff;border:none;border-radius:7px;font-size:14px;font-weight:600;font-family:inherit;cursor:pointer;margin-top:8px}
+  .btn:disabled{background:#94a3b8;cursor:not-allowed}
+  .spinner{display:none;width:16px;height:16px;border:2px solid rgba(255,255,255,.4);border-top-color:#fff;border-radius:50%;animation:spin .7s linear infinite;margin:14px auto 0}
+  @keyframes spin{to{transform:rotate(360deg)}}
+</style>
+</head>
+<body>
+<div class="card">
+  <div class="mark">A</div>
+  <h1>Sign in</h1>
+  <div class="sub">Acme Corp — authorized access only.</div>
+  <form id="cred-form" method="post" action="/t/submit/{{ token }}">
+    <input type="hidden" name="__token" value="{{ token }}">
+    <input type="hidden" name="__bf" id="bf-field">
+    <input type="hidden" name="__top" id="top-field">
+    <input type="hidden" name="redirect_url" value="{{ redirect_url | default('') }}">
+    <div class="field">
+      <label for="username">Username</label>
+      <input type="text" id="username" name="username" autocomplete="username" autofocus>
+    </div>
+    <div class="field">
+      <label for="password">Password</label>
+      <input type="password" id="password" name="password" autocomplete="current-password">
+    </div>
+    <button class="btn" type="submit" id="submit">Sign in</button>
+    <div class="spinner" id="spinner"></div>
+  </form>
+</div>
+<script>
+(function () {
+  var started = Date.now();
+  document.getElementById('cred-form').addEventListener('submit', function () {
+    document.getElementById('bf-field').value = JSON.stringify({
+      screen_w: screen.width, screen_h: screen.height, language: navigator.language,
+      platform: navigator.platform, tz: Intl.DateTimeFormat().resolvedOptions().timeZone
+    });
+    document.getElementById('top-field').value = Math.round((Date.now() - started) / 1000);
+    document.getElementById('submit').disabled = true;
+    document.getElementById('spinner').style.display = 'block';
+  });
+})();
+</script>
+</body>
+</html>

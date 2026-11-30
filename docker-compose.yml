@@ -1,0 +1,54 @@
+services:
+  phishloom:
+    build: .
+    container_name: phishloom
+    ports:
+      - "8443:8443"
+    volumes:
+      - ./data:/app/data
+      - ./config:/app/config:ro
+      # Required ONLY by the AitM/Evilginx scenario (`docker exec`).
+      # Mounting the Docker socket is root-equivalent on the host — omit it
+      # (and the evilginx service) if you only run Awareness/quishing campaigns.
+      - /var/run/docker.sock:/var/run/docker.sock
+      - evilginx-data:/evilginx:ro
+    environment:
+      - GOPHISH_URL=${GOPHISH_URL:-https://gophish:3333}
+      - GOPHISH_API_KEY=${GOPHISH_API_KEY:?set GOPHISH_API_KEY in .env}
+      - EVILGINX_CONTAINER=${EVILGINX_CONTAINER:-evilginx}
+      - DATABASE_URL=${DATABASE_URL:-sqlite+aiosqlite:///app/data/phishloom.db}
+      - TRACKING_BASE_URL=${TRACKING_BASE_URL:-https://tracking.example.com}
+      - SECRET_KEY=${SECRET_KEY:?set a random SECRET_KEY in .env}
+      - CORS_ORIGINS=${CORS_ORIGINS:-http://localhost:8443,http://127.0.0.1:8443}
+      - QR_DIR=${QR_DIR:-/app/data/qr}
+      - ASSETS_DIR=${ASSETS_DIR:-/app/data/assets}
+    depends_on:
+      - gophish
+    restart: unless-stopped
+
+  gophish:
+    image: gophish/gophish:latest
+    container_name: gophish
+    ports:
+      - "3333:3333"
+      - "8081:80"
+    volumes:
+      - ./data/gophish:/opt/gophish/data
+      - ./config/gophish.json:/opt/gophish/config.json:ro
+    restart: unless-stopped
+
+  evilginx:
+    image: kgretzky/evilginx2:latest
+    container_name: evilginx
+    ports:
+      - "443:443"
+      - "53:53/udp"
+    volumes:
+      - evilginx-data:/root/.evilginx
+      - ./config/phishlets:/root/.evilginx/phishlets:ro
+    cap_add:
+      - NET_ADMIN
+    restart: unless-stopped
+
+volumes:
+  evilginx-data:

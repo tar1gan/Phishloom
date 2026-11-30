@@ -1,0 +1,789 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Phishloom — Red Team Phishing Module</title>
+<style>
+:root {
+  --bg: #09090f;
+  --surface: #111119;
+  --surface2: #18181f;
+  --border: rgba(255,255,255,.07);
+  --text: #e2e2ee;
+  --muted: #7a7a9a;
+  --accent: #ff5c35;
+  --cyan: #00d4ff;
+  --green: #00e58a;
+  --yellow: #ffc04a;
+  --font-sans: "Inter",-apple-system,system-ui,sans-serif;
+  --font-mono: "JetBrains Mono","Fira Code",monospace;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%;overflow:hidden;background:var(--bg);color:var(--text);font-family:var(--font-sans)}
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&family=JetBrains+Mono:wght@400;600&display=swap');
+
+/* DECK */
+.deck{width:100vw;height:100vh;position:relative;overflow:hidden}
+.slide{
+  position:absolute;inset:0;
+  display:flex;flex-direction:column;justify-content:center;align-items:center;
+  padding:64px;
+  opacity:0;pointer-events:none;
+  transform:translateY(40px);
+  transition:opacity .5s cubic-bezier(.22,1,.36,1),transform .5s cubic-bezier(.22,1,.36,1);
+}
+.slide.active{opacity:1;pointer-events:all;transform:translateY(0)}
+.slide.exit{opacity:0;transform:translateY(-40px)}
+
+/* NAV */
+.nav{position:fixed;bottom:32px;left:50%;transform:translateX(-50%);display:flex;gap:6px;z-index:100}
+.nav-dot{width:6px;height:6px;border-radius:50%;background:rgba(255,255,255,.2);cursor:pointer;transition:all .3s}
+.nav-dot.active{background:var(--accent);transform:scale(1.4)}
+.slide-counter{position:fixed;bottom:32px;right:40px;font-size:12px;color:var(--muted);font-variant-numeric:tabular-nums;z-index:100}
+.arrow{position:fixed;top:50%;transform:translateY(-50%);z-index:100;width:44px;height:44px;border:1px solid var(--border);border-radius:50%;background:var(--surface);display:flex;align-items:center;justify-content:center;cursor:pointer;color:var(--muted);font-size:18px;transition:all .2s}
+.arrow:hover{border-color:var(--accent);color:var(--accent)}
+.arrow.left{left:20px}
+.arrow.right{right:20px}
+
+/* TYPOGRAPHY */
+.label{font-size:11px;font-weight:600;letter-spacing:2px;text-transform:uppercase;color:var(--accent);margin-bottom:16px}
+.hero-title{font-size:clamp(56px,8vw,96px);font-weight:900;letter-spacing:-3px;line-height:.95;color:#fff}
+.hero-title .dim{color:var(--muted);font-weight:300}
+.section-title{font-size:clamp(32px,5vw,56px);font-weight:800;letter-spacing:-1.5px;line-height:1;color:#fff}
+.body{font-size:17px;line-height:1.65;color:var(--muted);max-width:640px}
+.mono{font-family:var(--font-mono);font-size:13px;color:var(--cyan)}
+
+/* LAYOUT HELPERS */
+.col{display:flex;flex-direction:column;gap:24px;width:100%}
+.row{display:flex;gap:32px;width:100%}
+.center{text-align:center;align-items:center}
+.max-w{max-width:960px;width:100%}
+
+/* CARDS */
+.card{background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:24px 28px}
+.card.accent{border-color:rgba(255,92,53,.3);background:rgba(255,92,53,.05)}
+.card.cyan{border-color:rgba(0,212,255,.2);background:rgba(0,212,255,.04)}
+.card.green{border-color:rgba(0,229,138,.2);background:rgba(0,229,138,.04)}
+
+/* TAG / BADGE */
+.tag{display:inline-flex;align-items:center;gap:6px;padding:4px 12px;border-radius:100px;font-size:12px;font-weight:600;letter-spacing:.5px}
+.tag.red{background:rgba(255,92,53,.15);color:#ff8060;border:1px solid rgba(255,92,53,.25)}
+.tag.cyan{background:rgba(0,212,255,.1);color:#60d8ff;border:1px solid rgba(0,212,255,.2)}
+.tag.green{background:rgba(0,229,138,.1);color:#60ffb8;border:1px solid rgba(0,229,138,.2)}
+.tag.yellow{background:rgba(255,192,74,.1);color:#ffd080;border:1px solid rgba(255,192,74,.2)}
+.tag.muted{background:rgba(255,255,255,.06);color:var(--muted);border:1px solid var(--border)}
+
+/* TABLE */
+table{width:100%;border-collapse:collapse;font-size:14px}
+th{text-align:left;padding:10px 16px;border-bottom:1px solid var(--border);color:var(--muted);font-weight:600;font-size:12px;text-transform:uppercase;letter-spacing:.5px}
+td{padding:10px 16px;border-bottom:1px solid rgba(255,255,255,.04);color:var(--text)}
+tr:last-child td{border-bottom:none}
+.yes{color:var(--green);font-weight:700}
+.no{color:var(--muted)}
+.build{color:var(--cyan);font-weight:700}
+
+/* ARCH DIAGRAM */
+.arch{display:flex;flex-direction:column;align-items:center;gap:12px;width:100%}
+.arch-box{background:var(--surface2);border:1px solid var(--border);border-radius:8px;padding:14px 32px;font-size:14px;font-weight:600;letter-spacing:.3px;text-align:center}
+.arch-box.primary{border-color:rgba(255,92,53,.4);background:rgba(255,92,53,.08);color:#fff}
+.arch-box.secondary{border-color:rgba(0,212,255,.25);color:var(--cyan);font-size:13px}
+.arch-row{display:flex;gap:24px;align-items:center}
+.arch-arrow{color:var(--muted);font-size:20px}
+.arch-line{width:1px;height:24px;background:var(--border)}
+
+/* TOKEN */
+.token-display{font-family:var(--font-mono);font-size:20px;letter-spacing:2px;color:#fff;background:var(--surface2);border:1px solid var(--border);border-radius:8px;padding:16px 28px}
+.token-display .seg1{color:var(--accent)}
+.token-display .seg2{color:var(--yellow)}
+.token-display .seg3{color:var(--cyan)}
+.token-display .seg4{color:var(--green)}
+
+/* LAYERS */
+.layer{display:flex;align-items:center;gap:16px;padding:12px 16px;border-radius:8px;background:var(--surface2);border:1px solid var(--border)}
+.layer-num{width:28px;height:28px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:800;flex-shrink:0}
+.layer-name{font-weight:600;font-size:14px;color:#fff}
+.layer-path{font-family:var(--font-mono);font-size:12px;color:var(--muted)}
+.layer-tags{display:flex;gap:6px;margin-left:auto}
+
+/* SCENARIO CARDS */
+.scenario{background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:24px;flex:1}
+.scenario-icon{font-size:28px;margin-bottom:12px}
+.scenario-num{font-size:11px;font-weight:700;letter-spacing:2px;text-transform:uppercase;color:var(--accent);margin-bottom:8px}
+.scenario-title{font-size:18px;font-weight:700;color:#fff;margin-bottom:8px}
+.scenario-sub{font-size:13px;color:var(--muted);line-height:1.5}
+
+/* METRIC BAR */
+.metric-row{display:flex;align-items:center;gap:12px;margin-bottom:8px}
+.metric-label{font-size:13px;color:var(--muted);width:180px;flex-shrink:0}
+.metric-bar-wrap{flex:1;height:6px;background:var(--surface2);border-radius:100px;overflow:hidden}
+.metric-bar{height:100%;border-radius:100px;background:linear-gradient(90deg,var(--accent),var(--yellow))}
+.metric-val{font-size:13px;font-weight:600;color:#fff;width:40px;text-align:right}
+
+/* FOOTER TAG */
+.footer-tag{position:fixed;bottom:32px;left:40px;font-size:11px;color:var(--muted);letter-spacing:1px;z-index:100}
+
+/* NOISE OVERLAY */
+.noise{position:fixed;inset:0;pointer-events:none;opacity:.025;z-index:0;background-image:url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='4'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E")}
+
+/* GLOW */
+.glow{position:absolute;border-radius:50%;filter:blur(80px);pointer-events:none}
+.glow-red{width:400px;height:400px;background:rgba(255,92,53,.12);top:-100px;right:-100px}
+.glow-blue{width:300px;height:300px;background:rgba(0,212,255,.08);bottom:-80px;left:-80px}
+
+/* CODE BLOCK */
+.code-block{background:var(--surface2);border:1px solid var(--border);border-radius:8px;padding:16px 20px;font-family:var(--font-mono);font-size:13px;color:var(--text);line-height:1.7;width:100%}
+.code-block .k{color:var(--accent)}
+.code-block .s{color:var(--green)}
+.code-block .c{color:var(--muted)}
+
+/* INFERENCE DIAGRAM */
+.inf-tree{display:flex;flex-direction:column;gap:8px;width:100%}
+.inf-node{display:flex;align-items:center;gap:12px;padding:12px 16px;border-radius:8px;border:1px solid var(--border);background:var(--surface2);font-size:14px}
+.inf-node.trigger{border-color:rgba(255,192,74,.3);background:rgba(255,192,74,.06)}
+.inf-node.result-green{border-color:rgba(0,229,138,.3);background:rgba(0,229,138,.06)}
+.inf-node.result-cyan{border-color:rgba(0,212,255,.3);background:rgba(0,212,255,.06)}
+.inf-node.result-muted{border-color:var(--border)}
+.inf-indent{margin-left:28px}
+.inf-arrow{color:var(--muted);flex-shrink:0}
+
+/* DEPLOY STACK */
+.deploy-stack{display:flex;flex-direction:column;gap:8px;width:100%}
+.deploy-container{display:flex;align-items:center;gap:16px;padding:14px 20px;border-radius:8px;border:1px solid var(--border);background:var(--surface2)}
+.deploy-port{font-family:var(--font-mono);font-size:12px;color:var(--cyan);margin-left:auto}
+
+/* STATS ROW */
+.stats-row{display:flex;gap:32px;justify-content:center}
+.stat{text-align:center}
+.stat-num{font-size:56px;font-weight:900;letter-spacing:-2px;color:#fff;line-height:1}
+.stat-label{font-size:13px;color:var(--muted);margin-top:6px}
+
+/* CHECKLIST */
+.checklist{display:flex;flex-direction:column;gap:8px;width:100%}
+.check-item{display:flex;align-items:flex-start;gap:10px;font-size:14px;color:var(--muted)}
+.check-item .dot{width:20px;height:20px;border-radius:50%;flex-shrink:0;display:flex;align-items:center;justify-content:center;font-size:10px;font-weight:700;margin-top:1px}
+.check-item .dot.ok{background:rgba(0,229,138,.15);color:var(--green)}
+.check-item strong{color:var(--text)}
+</style>
+</head>
+<body>
+
+<div class="noise"></div>
+<div class="footer-tag">CONFIDENTIAL — AUTHORIZED USE ONLY</div>
+
+<div class="deck" id="deck">
+
+<!-- 1. HERO -->
+<div class="slide" id="s1">
+  <div class="glow glow-red"></div>
+  <div class="glow glow-blue"></div>
+  <div class="col center" style="position:relative;z-index:1">
+    <div class="label">Red Team Phishing Module · v0.1.0</div>
+    <div class="hero-title">Phish<span style="color:var(--accent)">Labs</span></div>
+    <div style="margin-top:16px;font-size:20px;color:var(--muted);font-weight:300;letter-spacing:.5px">
+      GoPhish Companion for Modern Phishing Simulations
+    </div>
+    <div style="display:flex;gap:10px;margin-top:32px;flex-wrap:wrap;justify-content:center">
+      <span class="tag red">Authorized Red Team</span>
+      <span class="tag cyan">Python · FastAPI</span>
+      <span class="tag green">19/19 Tests</span>
+      <span class="tag yellow">28 API Endpoints</span>
+    </div>
+  </div>
+</div>
+
+<!-- 2. THE GAP -->
+<div class="slide" id="s2">
+  <div class="max-w">
+    <div class="label">The Problem</div>
+    <div class="section-title" style="margin-bottom:32px">GoPhish has limits.<br><span style="color:var(--muted);font-weight:300">We fill the gap.</span></div>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:16px">
+      <div class="card">
+        <div style="font-size:11px;font-weight:700;letter-spacing:1.5px;text-transform:uppercase;color:var(--muted);margin-bottom:12px">GoPhish Native</div>
+        <div class="checklist">
+          <div class="check-item"><div class="dot ok">✓</div><div><strong>Email sent</strong></div></div>
+          <div class="check-item"><div class="dot ok">✓</div><div><strong>Email opened</strong> — pixel only</div></div>
+          <div class="check-item"><div class="dot ok">✓</div><div><strong>Clicked link</strong></div></div>
+          <div class="check-item"><div class="dot ok">✓</div><div><strong>Basic form submit</strong></div></div>
+        </div>
+      </div>
+      <div class="card accent">
+        <div style="font-size:11px;font-weight:700;letter-spacing:1.5px;text-transform:uppercase;color:var(--accent);margin-bottom:12px">Phishloom Adds</div>
+        <div class="checklist">
+          <div class="check-item"><div class="dot ok">+</div><div><strong>Untracked open</strong> — inference from action signals</div></div>
+          <div class="check-item"><div class="dot ok">+</div><div><strong>Attachment tracking</strong> — without macro</div></div>
+          <div class="check-item"><div class="dot ok">+</div><div><strong>AitM + MFA bypass</strong> — Evilginx integration</div></div>
+          <div class="check-item"><div class="dot ok">+</div><div><strong>QR / quishing</strong> — per-target PNG generation</div></div>
+          <div class="check-item"><div class="dot ok">+</div><div><strong>Multi-stage campaigns</strong> — event-driven stage transitions</div></div>
+          <div class="check-item"><div class="dot ok">+</div><div><strong>Full credential capture</strong> — plain text + metadata + geo + fingerprint</div></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- 3. ARCHITECTURE -->
+<div class="slide" id="s3">
+  <div class="max-w">
+    <div class="label">Architecture</div>
+    <div class="section-title" style="margin-bottom:32px">Companion pattern —<br><span style="color:var(--muted);font-weight:300">Phishloom owns the redirect chain.</span></div>
+    <div class="row" style="align-items:flex-start;gap:48px">
+      <div class="arch" style="flex:1">
+        <div class="arch-box primary" style="width:100%">Phishloom (FastAPI)<br><span style="font-size:12px;font-weight:400;color:var(--muted)">Tracking · Scenarios · Export</span></div>
+        <div class="arch-line"></div>
+        <div class="arch-row" style="width:100%">
+          <div class="arch-box secondary" style="flex:1">GoPhish<br><span style="color:var(--muted);font-size:11px">Email delivery</span></div>
+          <div class="arch-box secondary" style="flex:1">Evilginx<br><span style="color:var(--muted);font-size:11px">AitM proxy</span></div>
+        </div>
+      </div>
+      <div style="flex:1">
+        <div class="col">
+          <div class="card cyan">
+            <div class="mono" style="margin-bottom:8px">GoPhish {{.URL}}</div>
+            <div style="font-size:13px;color:var(--muted)">→ <strong style="color:#fff">/t/{token}</strong> (Phishloom redirect)<br>→ destination (landing / Evilginx / QR redirect)</div>
+          </div>
+          <div class="code-block">
+<span class="c"># Token format</span>
+<span class="k">{campaign_6}</span>-<span style="color:var(--yellow)">{target_6}</span>-<span style="color:var(--cyan)">{channel}</span>-<span style="color:var(--green)">{rand8}</span>
+
+<span class="c">e.g.</span> c3a1f2-t8b4e1-<span style="color:var(--cyan)">EL</span>-a7f3c912
+          </div>
+          <div style="font-size:13px;color:var(--muted)">Channel codes: <span class="mono">EL EP CSS ASSET QR LP DOC CB EX</span></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- 4. TRACKING ENGINE -->
+<div class="slide" id="s4">
+  <div class="max-w">
+    <div class="label">Tracking Engine</div>
+    <div class="section-title" style="margin-bottom:8px">4-layer stack.</div>
+    <div style="font-size:17px;color:var(--muted);margin-bottom:32px">Stacked because no single method is 100% reliable across all email clients.</div>
+    <div class="col">
+      <div class="layer">
+        <div class="layer-num" style="background:rgba(255,92,53,.2);color:var(--accent)">1</div>
+        <div>
+          <div class="layer-name">Tracking Pixel</div>
+          <div class="layer-path">/t/px/{token} → 1×1 GIF</div>
+        </div>
+        <div class="layer-tags">
+          <span class="tag green">Mobile ✓</span><span class="tag green">Web ✓</span><span class="tag yellow">Desktop ⚠</span>
+        </div>
+      </div>
+      <div class="layer">
+        <div class="layer-num" style="background:rgba(255,192,74,.15);color:var(--yellow)">2</div>
+        <div>
+          <div class="layer-name">CSS Background Image</div>
+          <div class="layer-path">/t/css/{token} → 1×1 PNG via background-image</div>
+        </div>
+        <div class="layer-tags">
+          <span class="tag green">Mobile ✓</span><span class="tag yellow">Web ~✓</span><span class="tag yellow">Desktop ⚠</span>
+        </div>
+      </div>
+      <div class="layer">
+        <div class="layer-num" style="background:rgba(0,212,255,.15);color:var(--cyan)">3</div>
+        <div>
+          <div class="layer-name">Asset Tracker</div>
+          <div class="layer-path">/t/asset/{token}/logo.png → looks like normal content</div>
+        </div>
+        <div class="layer-tags">
+          <span class="tag green">Less Blocked</span><span class="tag cyan">Looks Legit</span>
+        </div>
+      </div>
+      <div class="layer">
+        <div class="layer-num" style="background:rgba(0,229,138,.15);color:var(--green)">4</div>
+        <div>
+          <div class="layer-name">Link Click</div>
+          <div class="layer-path">/t/{token} → definitive engagement proof</div>
+        </div>
+        <div class="layer-tags">
+          <span class="tag green">Definitive ✓</span>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- 5. INFERENCE ENGINE -->
+<div class="slide" id="s5">
+  <div class="max-w">
+    <div class="label">Inference Engine</div>
+    <div class="section-title" style="margin-bottom:8px">"Untracked Open" —<br><span style="color:var(--muted);font-weight:300">main differentiator vs GoPhish.</span></div>
+    <div style="font-size:16px;color:var(--muted);margin-bottom:32px">Targets can block the pixel but still click the link. We know they opened the email.</div>
+    <div class="row" style="align-items:flex-start;gap:32px">
+      <div class="inf-tree" style="flex:1">
+        <div class="inf-node trigger">
+          <span class="inf-arrow">?</span>
+          <span>Pixel / CSS / Asset <strong style="color:var(--yellow)">fired</strong>?</span>
+        </div>
+        <div class="inf-indent">
+          <div class="inf-node result-green">
+            <span style="color:var(--green);font-weight:700">YES →</span>
+            <span><strong>CONFIRMED_OPEN</strong></span>
+            <span class="tag green" style="margin-left:auto">Definitive</span>
+          </div>
+        </div>
+        <div class="inf-node trigger" style="margin-top:8px">
+          <span class="inf-arrow">?</span>
+          <span>Took <strong style="color:var(--cyan)">action</strong> (click / submit / scan / attachment)?</span>
+        </div>
+        <div class="inf-indent">
+          <div class="inf-node result-cyan">
+            <span style="color:var(--cyan);font-weight:700">YES →</span>
+            <span><strong>UNTRACKED_OPEN</strong></span>
+            <span class="tag cyan" style="margin-left:auto">Inferred</span>
+          </div>
+          <div class="inf-node result-muted" style="margin-top:8px">
+            <span style="color:var(--muted);font-weight:700">NO →</span>
+            <span><strong>UNKNOWN</strong></span>
+            <span class="tag muted" style="margin-left:auto">Blocked / Not opened</span>
+          </div>
+        </div>
+      </div>
+      <div style="flex:1">
+        <div class="card">
+          <div style="font-size:12px;font-weight:700;letter-spacing:1px;text-transform:uppercase;color:var(--muted);margin-bottom:16px">CSV Export — open_status</div>
+          <table>
+            <tr><th>Status</th><th>Meaning</th></tr>
+            <tr><td><span class="tag green">confirmed_open</span></td><td>Pixel fired</td></tr>
+            <tr><td><span class="tag cyan">untracked_open</span></td><td>Action but no pixel</td></tr>
+            <tr><td><span class="tag muted">unknown</span></td><td>No signal yet</td></tr>
+            <tr><td><span class="tag muted">not_sent</span></td><td>Email not yet sent</td></tr>
+          </table>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- 6. SCENARIOS -->
+<div class="slide" id="s6">
+  <div class="max-w">
+    <div class="label">3 Phishing Scenarios — Credential Steal</div>
+    <div class="section-title" style="margin-bottom:32px">Pretexts designed for<br><span style="color:var(--muted);font-weight:300">modern corporate contexts.</span></div>
+    <div class="row">
+      <div class="scenario">
+        <div class="scenario-icon">🧠</div>
+        <div class="scenario-num">Pretext 01</div>
+        <div class="scenario-title">Employee Mental Health Survey</div>
+        <div class="scenario-sub">Authority: HR / People &amp; Culture<br>Trigger: Obligation + empathy<br>Landing: Acme Corp survey form (SSO login)<br>Click rate: <strong style="color:var(--green)">35–50%</strong></div>
+      </div>
+      <div class="scenario">
+        <div class="scenario-icon">🛡️</div>
+        <div class="scenario-num">Pretext 02</div>
+        <div class="scenario-title">DLP Notification</div>
+        <div class="scenario-sub">Authority: IT Security / SOC<br>Trigger: Policy violation detected — fear + compliance<br>Landing: Acme Corp IT Service Desk<br>Click rate: <strong style="color:var(--yellow)">25–40%</strong></div>
+      </div>
+      <div class="scenario">
+        <div class="scenario-icon">🔑</div>
+        <div class="scenario-num">Pretext 03</div>
+        <div class="scenario-title">VPN Access Renewal</div>
+        <div class="scenario-sub">Authority: IT Infrastructure<br>Trigger: VPN expiring — fear of losing access<br>Landing: Acme Corp VPN Portal<br>Click rate: <strong style="color:var(--green)">40–55%</strong></div>
+      </div>
+    </div>
+    <div style="margin-top:24px;display:flex;gap:8px;justify-content:center">
+      <span class="tag muted">★★ Easy</span>
+      <span class="tag muted">★★★ Medium</span>
+      <span class="tag yellow">★★★★ Hard</span>
+      <span class="tag red">★★★★★ Expert</span>
+      <span style="font-size:13px;color:var(--muted);align-self:center;margin-left:8px">— difficulty variants available per engagement</span>
+    </div>
+  </div>
+</div>
+
+<!-- 7. LANDING PAGES -->
+<div class="slide" id="s7">
+  <div class="max-w">
+    <div class="label">Landing Pages</div>
+    <div class="section-title" style="margin-bottom:32px">Fictional Acme Corp pages.<br><span style="color:var(--muted);font-weight:300">Progressive forms for maximum realism.</span></div>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:16px">
+      <div class="card cyan">
+        <div style="font-size:13px;font-weight:700;color:#fff;margin-bottom:6px">Acme Corp SSO</div>
+        <div style="font-size:12px;color:var(--muted)">2-step progressive · email → password · neutral blue · mark SVG · loading state</div>
+      </div>
+      <div class="card cyan">
+        <div style="font-size:13px;font-weight:700;color:#fff;margin-bottom:6px">Acme Corp Workspace</div>
+        <div style="font-size:12px;color:var(--muted)">2-step progressive · floating label inputs · user avatar card · show password toggle · system font</div>
+      </div>
+      <div class="card cyan">
+        <div style="font-size:13px;font-weight:700;color:#fff;margin-bottom:6px">Acme Corp VPN Portal</div>
+        <div style="font-size:12px;color:var(--muted)">Single step · dark blue · warning banner · pre-filled target email · Acme branding</div>
+      </div>
+      <div class="card cyan">
+        <div style="font-size:13px;font-weight:700;color:#fff;margin-bottom:6px">Acme Corp Service Desk</div>
+        <div style="font-size:12px;color:var(--muted)">2-panel layout · incident detail + login · red urgency bar · dynamic incident ID · 24hr deadline</div>
+      </div>
+    </div>
+    <div style="margin-top:20px" class="card">
+      <div style="font-size:13px;color:var(--muted)">All landing pages include: <span style="color:#fff">browser fingerprint capture</span> (screen, language, timezone, platform) · <span style="color:#fff">time-on-page tracking</span> · <span style="color:#fff">form submit state disable</span> → prevents double submit</div>
+    </div>
+  </div>
+</div>
+
+<!-- 8. CREDENTIAL CAPTURE -->
+<div class="slide" id="s8">
+  <div class="max-w">
+    <div class="label">Credential Capture</div>
+    <div class="section-title" style="margin-bottom:32px">Full field mapping —<br><span style="color:var(--muted);font-weight:300">plain text + rich metadata.</span></div>
+    <div class="row" style="align-items:flex-start">
+      <div style="flex:1">
+        <table>
+          <tr><th>Field</th><th>Source</th></tr>
+          <tr><td><strong>username</strong></td><td>Form input</td></tr>
+          <tr><td><strong>password</strong></td><td>Form input — plain text</td></tr>
+          <tr><td><strong>otp</strong></td><td>Form input (if there is an MFA step)</td></tr>
+          <tr><td><strong>all form fields</strong></td><td>JSON blob — all hidden fields</td></tr>
+          <tr><td><strong>source IP</strong></td><td>X-Forwarded-For / REMOTE_ADDR</td></tr>
+          <tr><td><strong>user agent</strong></td><td>HTTP header</td></tr>
+          <tr><td><strong>geo</strong></td><td>IP lookup (GeoIP2)</td></tr>
+          <tr><td><strong>time on page</strong></td><td>JS: Date.now() delta (seconds)</td></tr>
+          <tr><td><strong>browser fingerprint</strong></td><td>JS: screen, lang, tz, platform, plugins</td></tr>
+          <tr><td><strong>referrer</strong></td><td>HTTP Referer header</td></tr>
+        </table>
+      </div>
+      <div style="flex:1">
+        <div class="card accent" style="margin-bottom:16px">
+          <div style="font-size:12px;font-weight:700;letter-spacing:1px;text-transform:uppercase;color:var(--accent);margin-bottom:8px">Post-Capture Flow</div>
+          <div class="col" style="gap:8px;font-size:14px;color:var(--muted)">
+            <div>1. Save to DB (<strong style="color:#fff">submissions</strong> table)</div>
+            <div>2. Record event <span class="mono">cred_submitted</span></div>
+            <div>3. Update open_status → <span class="tag green" style="font-size:11px">confirmed_open</span></div>
+            <div>4. Redirect to <strong style="color:#fff">training awareness page</strong></div>
+          </div>
+        </div>
+        <div class="card green">
+          <div style="font-size:12px;font-weight:700;letter-spacing:1px;text-transform:uppercase;color:var(--green);margin-bottom:8px">Selling Point</div>
+          <div style="font-size:13px;color:var(--muted)">GoPhish only captures basic email + password. Phishloom captures <strong style="color:#fff">the full context</strong>: when, from where, what device, how long the target "thought" before submitting.</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- 9. TRAINING PAGE -->
+<div class="slide" id="s9">
+  <div class="max-w">
+    <div class="label">Training Awareness Page</div>
+    <div class="section-title" style="margin-bottom:32px">KnowBe4 model —<br><span style="color:var(--muted);font-weight:300">immediate redirect after submit.</span></div>
+    <div class="row" style="align-items:flex-start;gap:32px">
+      <div class="col" style="flex:1">
+        <div class="card">
+          <div style="font-size:13px;font-weight:700;color:#fff;margin-bottom:12px">Per-scenario red flags</div>
+          <div class="checklist" style="gap:10px">
+            <div class="check-item"><div class="dot ok">!</div><div><strong>Mental Health Survey:</strong> Link not from an official HR domain, "corporate login" for a survey = red flag</div></div>
+            <div class="check-item"><div class="dot ok">!</div><div><strong>DLP Notification:</strong> IT Security never asks for login via email link — always via internal portal</div></div>
+            <div class="check-item"><div class="dot ok">!</div><div><strong>VPN Renewal:</strong> A predictable routine = an easy target for social engineering</div></div>
+          </div>
+        </div>
+        <div class="card">
+          <div style="font-size:13px;font-weight:700;color:#fff;margin-bottom:8px">Features</div>
+          <div style="font-size:13px;color:var(--muted);line-height:1.7">
+            Mixed EN/ID language · Non-judgmental tone · Actionable tips per scenario · "I Understand" button → tracked as <span class="mono">training_acknowledged</span> event
+          </div>
+        </div>
+      </div>
+      <div style="flex:1">
+        <div class="code-block">
+<span class="c"># Metrics tracked after training</span>
+
+events:
+  - <span class="k">cred_submitted</span>       <span class="c"># T+0s</span>
+  - <span class="k">training_acknowledged</span>  <span class="c"># T+Xs</span>
+
+<span class="c"># Gap between submit and ack = reading time</span>
+<span class="c"># Available in CSV export per target</span>
+        </div>
+        <div class="card green" style="margin-top:16px">
+          <div style="font-size:13px;color:var(--muted)">Training pages are rendered by Jinja2 from <span class="mono">phishloom/training/</span> — can be customized per engagement without code changes.</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- 10. ADVANCED MODULES -->
+<div class="slide" id="s10">
+  <div class="max-w">
+    <div class="label">Advanced Modules</div>
+    <div class="section-title" style="margin-bottom:32px">Beyond credential harvest.</div>
+    <div class="col" style="gap:16px">
+      <div class="card accent">
+        <div style="display:flex;align-items:flex-start;gap:16px">
+          <div style="font-size:28px">🎭</div>
+          <div>
+            <div style="font-size:16px;font-weight:700;color:#fff;margin-bottom:6px">AitM + MFA Bypass — Evilginx</div>
+            <div style="font-size:13px;color:var(--muted)">Enable phishlet → create per-target lure with <span class="mono">?t={token}</span> → email target to Evilginx URL (not GoPhish landing) → poll BoltDB session via CLI subprocess → token correlation → teardown (phishlet disable + lure delete per OPSEC)</div>
+          </div>
+        </div>
+      </div>
+      <div class="card cyan">
+        <div style="display:flex;align-items:flex-start;gap:16px">
+          <div style="font-size:28px">📱</div>
+          <div>
+            <div style="font-size:16px;font-weight:700;color:#fff;margin-bottom:6px">Quishing — QR Code Phishing</div>
+            <div style="font-size:13px;color:var(--muted)">Per-target QR PNG generation with optional logo overlay → QR encode to <span class="mono">/t/qr/{token}</span> → embedded in email as a <strong>linked image</strong> (not a clickable link, bypasses email link scanner) → scan tracked</div>
+          </div>
+        </div>
+      </div>
+      <div class="card green">
+        <div style="display:flex;align-items:flex-start;gap:16px">
+          <div style="font-size:28px">⛓️</div>
+          <div>
+            <div style="font-size:16px;font-weight:700;color:#fff;margin-bottom:6px">Multi-Stage Campaign</div>
+            <div style="font-size:13px;color:var(--muted)">Event-driven stage machine → stage 1 trigger event → auto-advance → arm/launch stage 2 per target → independent timing per target (not per campaign). Stage delegated to sub-modules (credential_harvest / aitm / quishing)</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- 11. ATTACHMENT TRACKING -->
+<div class="slide" id="s11">
+  <div class="max-w">
+    <div class="label">Attachment Tracking</div>
+    <div class="section-title" style="margin-bottom:32px">Attachment Fetch Tracking —<br><span style="color:var(--muted);font-weight:300">no macro, no VBA.</span></div>
+    <div class="row" style="align-items:flex-start;gap:32px">
+      <div class="col" style="flex:1">
+        <div class="card accent">
+          <div style="font-size:13px;font-weight:700;color:var(--accent);margin-bottom:12px">Primary Method</div>
+          <div class="checklist" style="gap:10px;font-size:14px;color:var(--muted)">
+            <div class="check-item"><div class="dot ok">1</div><div><strong>.docx served</strong> from <span class="mono">/t/doc/{token}</span> (minimal, built inline)</div></div>
+            <div class="check-item"><div class="dot ok">2</div><div>Modify <strong>_rels/.rels</strong> → inject remote template URL</div></div>
+            <div class="check-item"><div class="dot ok">3</div><div>Target opens .docx → Word fetches <span class="mono">/t/doc/{token}</span></div></div>
+            <div class="check-item"><div class="dot ok">4</div><div>Phishloom records <span class="mono">attachment_opened</span> event</div></div>
+          </div>
+        </div>
+        <div class="card">
+          <div style="font-size:13px;font-weight:700;color:#fff;margin-bottom:8px">Fallback</div>
+          <div style="font-size:13px;color:var(--muted)">Documents / PDFs can embed a remote image via <span class="mono">/t/px/{token}</span> — same limitation as the email pixel, but covers document viewers (not used by the shipped minimal .docx)</div>
+        </div>
+      </div>
+      <div style="flex:1">
+        <div class="card cyan">
+          <div style="font-size:12px;font-weight:700;letter-spacing:1px;text-transform:uppercase;color:var(--cyan);margin-bottom:12px">Why this matters</div>
+          <div style="font-size:14px;color:var(--muted);line-height:1.7">GoPhish <strong style="color:#fff">has no</strong> attachment tracking. Many engagements send PDF / Word as attachments — but the team doesn't know whether the target opened the file.<br><br>Phishloom fills this gap without needing VBA macros, which are already blocked in modern Office.</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- 12. COMPARISON TABLE -->
+<div class="slide" id="s12">
+  <div class="max-w">
+    <div class="label">Metrics Comparison</div>
+    <div class="section-title" style="margin-bottom:32px">GoPhish vs Phishloom.</div>
+    <div class="card">
+      <table>
+        <tr>
+          <th>Metric</th>
+          <th>GoPhish</th>
+          <th>Phishloom</th>
+          <th>Method</th>
+        </tr>
+        <tr><td>Email Sent</td><td class="yes">✓</td><td class="yes">✓</td><td>GoPhish webhook sync</td></tr>
+        <tr><td>Email Opened</td><td class="yes">✓ pixel only</td><td class="build">Enhanced</td><td>4-layer stack</td></tr>
+        <tr><td>Untracked Open</td><td class="no">—</td><td class="build">BUILD</td><td>Inference engine</td></tr>
+        <tr><td>Clicked Link</td><td class="yes">✓</td><td class="build">Enhanced</td><td>Own redirect chain</td></tr>
+        <tr><td>Opened Attachment</td><td class="no">—</td><td class="build">BUILD</td><td>Remote template injection</td></tr>
+        <tr><td>Submitted Data</td><td class="yes">⚠ basic</td><td class="build">BUILD</td><td>Full plain text + metadata</td></tr>
+        <tr><td>AitM / MFA Bypass</td><td class="no">—</td><td class="build">BUILD</td><td>Evilginx integration</td></tr>
+        <tr><td>QR / Quishing</td><td class="no">—</td><td class="build">BUILD</td><td>Per-target PNG gen</td></tr>
+        <tr><td>Multi-Stage</td><td class="no">—</td><td class="build">BUILD</td><td>Event-driven stage machine</td></tr>
+        <tr><td>Training Acknowledged</td><td class="no">—</td><td class="build">BUILD</td><td>Awareness page + event</td></tr>
+        <tr><td>Reported Phish</td><td class="no">—</td><td class="build">BUILD</td><td>Manual / email gateway hook</td></tr>
+      </table>
+    </div>
+  </div>
+</div>
+
+<!-- 13. EXPORT -->
+<div class="slide" id="s13">
+  <div class="max-w">
+    <div class="label">Export & Reporting</div>
+    <div class="section-title" style="margin-bottom:32px">CSV — per-target row,<br><span style="color:var(--muted);font-weight:300">all events + captured data.</span></div>
+    <div class="code-block" style="margin-bottom:24px;font-size:12px">
+target_email, target_name, department,
+email_sent_at, <span class="k">open_status</span>, email_opened_at, untracked_open,
+link_clicked_at, attachment_opened_at, submitted_at,
+<span style="color:var(--yellow)">captured_username</span>, <span style="color:var(--yellow)">captured_password</span>, captured_otp,
+time_on_page_sec, source_ip, user_agent, browser_lang, geo_location,
+training_acknowledged, reported_phish
+    </div>
+    <div class="row" style="gap:16px">
+      <div class="card" style="flex:1">
+        <div style="font-size:13px;font-weight:700;color:#fff;margin-bottom:8px">Endpoint</div>
+        <div class="mono">/api/v1/campaigns/{id}/export/csv</div>
+      </div>
+      <div class="card green" style="flex:1">
+        <div style="font-size:13px;font-weight:700;color:var(--green);margin-bottom:8px">Report Format</div>
+        <div style="font-size:13px;color:var(--muted)">One row per target. Ready to import into Excel / Spreadsheet / SIEM for client debrief.</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- 14. DEPLOYMENT -->
+<div class="slide" id="s14">
+  <div class="max-w">
+    <div class="label">Deployment</div>
+    <div class="section-title" style="margin-bottom:32px">3-container Docker Compose.<br><span style="color:var(--muted);font-weight:300">Up in one command.</span></div>
+    <div class="row" style="align-items:flex-start;gap:32px">
+      <div class="col" style="flex:1">
+        <div class="deploy-stack">
+          <div class="deploy-container">
+            <div style="font-size:20px">🐍</div>
+            <div>
+              <div style="font-weight:600;color:#fff">phishloom</div>
+              <div style="font-size:12px;color:var(--muted)">FastAPI · uvicorn · aiosqlite</div>
+            </div>
+            <div class="deploy-port">:8443</div>
+          </div>
+          <div class="deploy-container">
+            <div style="font-size:20px">🎣</div>
+            <div>
+              <div style="font-weight:600;color:#fff">gophish</div>
+              <div style="font-size:12px;color:var(--muted)">Official image · SMTP sender</div>
+            </div>
+            <div class="deploy-port">:3333 (admin)</div>
+          </div>
+          <div class="deploy-container">
+            <div style="font-size:20px">😈</div>
+            <div>
+              <div style="font-weight:600;color:#fff">evilginx</div>
+              <div style="font-size:12px;color:var(--muted)">Shared BoltDB volume · phishlets</div>
+            </div>
+            <div class="deploy-port">:443 (AitM)</div>
+          </div>
+        </div>
+      </div>
+      <div style="flex:1">
+        <div class="code-block">
+<span class="k">docker compose up -d</span>
+
+<span class="c"># Swagger docs</span>
+https://localhost:8443/docs
+
+<span class="c"># API status check</span>
+curl https://localhost:8443/api/health
+
+<span class="c"># GoPhish admin</span>
+https://localhost:3333
+        </div>
+        <div class="card" style="margin-top:16px">
+          <div style="font-size:13px;color:var(--muted)">Database: SQLite (no external dep) → schema compatible with PostgreSQL for production scale without refactor.</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- 15. STATUS -->
+<div class="slide" id="s15">
+  <div class="max-w center">
+    <div class="label">Current Status</div>
+    <div class="section-title" style="margin-bottom:40px">Feature-complete.<br><span style="color:var(--muted);font-weight:300">Phases 1–4 done.</span></div>
+    <div class="stats-row" style="margin-bottom:48px">
+      <div class="stat">
+        <div class="stat-num" style="color:var(--green)">19</div>
+        <div class="stat-label">Tests Passing</div>
+      </div>
+      <div class="stat">
+        <div class="stat-num" style="color:var(--cyan)">28</div>
+        <div class="stat-label">API Endpoints</div>
+      </div>
+      <div class="stat">
+        <div class="stat-num" style="color:var(--yellow)">67</div>
+        <div class="stat-label">Source Files</div>
+      </div>
+      <div class="stat">
+        <div class="stat-num" style="color:var(--accent)">4</div>
+        <div class="stat-label">Landing Pages</div>
+      </div>
+    </div>
+    <div style="display:flex;gap:10px;flex-wrap:wrap;justify-content:center;margin-bottom:32px">
+      <span class="tag green">Python 3.12</span>
+      <span class="tag cyan">FastAPI</span>
+      <span class="tag cyan">aiosqlite</span>
+      <span class="tag cyan">Pydantic v2</span>
+      <span class="tag muted">httpx</span>
+      <span class="tag muted">Jinja2</span>
+      <span class="tag muted">qrcode[pil]</span>
+      <span class="tag muted">python-dotenv</span>
+      <span class="tag muted">python-multipart</span>
+    </div>
+    <div class="card accent" style="max-width:560px">
+      <div style="font-size:14px;color:var(--muted);text-align:center">For authorized phishing simulation engagements. All data is captured for security training purposes — not to be used outside the approved scope.</div>
+    </div>
+  </div>
+</div>
+
+</div><!-- /deck -->
+
+<!-- NAVIGATION -->
+<button class="arrow left" id="prev">‹</button>
+<button class="arrow right" id="next">›</button>
+<div class="nav" id="nav-dots"></div>
+<div class="slide-counter" id="counter"></div>
+
+<script>
+const slides = document.querySelectorAll('.slide');
+const total = slides.length;
+let current = 0;
+let locked = false;
+
+const nav = document.getElementById('nav-dots');
+const counter = document.getElementById('counter');
+
+slides.forEach((_, i) => {
+  const d = document.createElement('div');
+  d.className = 'nav-dot';
+  d.onclick = () => go(i);
+  nav.appendChild(d);
+});
+
+function updateNav() {
+  document.querySelectorAll('.nav-dot').forEach((d, i) => {
+    d.classList.toggle('active', i === current);
+  });
+  counter.textContent = `${current + 1} / ${total}`;
+}
+
+function go(n, dir = null) {
+  if (locked || n < 0 || n >= total || n === current) return;
+  locked = true;
+  const prev = current;
+  current = n;
+  slides[prev].classList.remove('active');
+  slides[prev].classList.add('exit');
+  setTimeout(() => slides[prev].classList.remove('exit'), 500);
+  setTimeout(() => {
+    slides[current].classList.add('active');
+    updateNav();
+    locked = false;
+  }, 80);
+}
+
+document.getElementById('next').onclick = () => go(current + 1);
+document.getElementById('prev').onclick = () => go(current - 1);
+
+document.addEventListener('keydown', e => {
+  if (e.key === 'ArrowRight' || e.key === 'ArrowDown' || e.key === ' ') { e.preventDefault(); go(current + 1); }
+  if (e.key === 'ArrowLeft' || e.key === 'ArrowUp') { e.preventDefault(); go(current - 1); }
+});
+
+let tx = 0;
+document.addEventListener('touchstart', e => { tx = e.touches[0].clientX; });
+document.addEventListener('touchend', e => {
+  const dx = e.changedTouches[0].clientX - tx;
+  if (Math.abs(dx) > 50) go(dx < 0 ? current + 1 : current - 1);
+});
+
+slides[0].classList.add('active');
+updateNav();
+</script>
+</body>
+</html>

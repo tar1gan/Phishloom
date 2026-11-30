@@ -1,0 +1,197 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>DLP Incident Notification [{{ incident_id }}] | {{ company_name }} IT Security</title>
+</head>
+<body style="margin:0;padding:0;background-color:#f0f2f5;font-family:Arial,Helvetica,sans-serif;-webkit-text-size-adjust:100%;-ms-text-size-adjust:100%;">
+
+  <!-- Wrapper table -->
+  <table width="100%" cellpadding="0" cellspacing="0" border="0" style="background-color:#f0f2f5;margin:0;padding:0;">
+    <tr>
+      <td align="center" style="padding:24px 16px;">
+
+        <!-- Email container -->
+        <table width="600" cellpadding="0" cellspacing="0" border="0" style="max-width:600px;width:100%;background-color:#ffffff;border-radius:4px;overflow:hidden;box-shadow:0 2px 10px rgba(0,0,0,0.12);">
+
+          <!-- ===== HEADER ===== -->
+          <tr>
+            <td style="background-color:#1a2035;padding:24px 40px;">
+              <table width="100%" cellpadding="0" cellspacing="0" border="0">
+                <tr>
+                  <td style="vertical-align:middle;">
+                    <!-- Shield icon via HTML entities/text -->
+                    <table cellpadding="0" cellspacing="0" border="0">
+                      <tr>
+                        <td style="vertical-align:middle;padding-right:12px;">
+                          <div style="width:40px;height:40px;background-color:#c0392b;border-radius:4px;text-align:center;line-height:40px;font-size:20px;color:#ffffff;font-family:Arial,Helvetica,sans-serif;">&#9760;</div>
+                        </td>
+                        <td style="vertical-align:middle;">
+                          <p style="margin:0 0 2px 0;font-size:11px;color:#8a9bbf;font-family:Arial,Helvetica,sans-serif;letter-spacing:1.5px;text-transform:uppercase;">{{ company_name }}</p>
+                          <p style="margin:0;font-size:15px;font-weight:bold;color:#ffffff;font-family:Arial,Helvetica,sans-serif;letter-spacing:0.3px;">IT Security Operations Center</p>
+                        </td>
+                      </tr>
+                    </table>
+                  </td>
+                  <td align="right" style="vertical-align:middle;">
+                    <img src="{{ asset_url }}" width="120" height="32" alt="{{ company_name }}" style="display:block;height:32px;width:auto;border:0;opacity:0.85;">
+                  </td>
+                </tr>
+              </table>
+            </td>
+          </tr>
+
+          <!-- ===== ACTION REQUIRED BANNER ===== -->
+          <tr>
+            <td style="background-color:#c0392b;padding:12px 40px;">
+              <p style="margin:0;font-size:14px;font-weight:bold;color:#ffffff;font-family:Arial,Helvetica,sans-serif;text-align:center;letter-spacing:1.5px;text-transform:uppercase;">&#9888; ACTION REQUIRED — Respond Within 24 Hours</p>
+            </td>
+          </tr>
+
+          <!-- ===== BODY ===== -->
+          <tr>
+            <td style="padding:28px 40px 24px 40px;">
+
+              <!-- Addressee block -->
+              <table width="100%" cellpadding="0" cellspacing="0" border="0" style="margin:0 0 20px 0;background-color:#fdf3f3;border-left:4px solid #c0392b;padding:14px 18px;">
+                <tr>
+                  <td>
+                    <p style="margin:0 0 4px 0;font-size:13px;color:#555555;font-family:Arial,Helvetica,sans-serif;">Kepada Yth: <strong style="color:#1a1a1a;">{{ first_name }} {{ last_name }}</strong></p>
+                    <p style="margin:0;font-size:13px;color:#555555;font-family:Arial,Helvetica,sans-serif;">Departemen: <strong style="color:#1a1a1a;">{{ department }}</strong></p>
+                  </td>
+                </tr>
+              </table>
+
+              <!-- Opening text -->
+              <p style="margin:0 0 14px 0;font-size:14px;line-height:1.7;color:#333333;font-family:Arial,Helvetica,sans-serif;">
+                Sistem <strong>Data Loss Prevention (DLP)</strong> {{ company_name }} telah mendeteksi aktivitas yang berpotensi melanggar kebijakan keamanan data perusahaan pada akun Anda.
+              </p>
+              <p style="margin:0 0 22px 0;font-size:14px;line-height:1.7;color:#333333;font-family:Arial,Helvetica,sans-serif;">
+                This notification requires your <strong>IMMEDIATE</strong> attention and action within <strong>24 hours</strong>.
+              </p>
+
+              <!-- Section heading -->
+              <p style="margin:0 0 10px 0;font-size:11px;font-weight:bold;color:#c0392b;font-family:Arial,Helvetica,sans-serif;letter-spacing:1.2px;text-transform:uppercase;border-bottom:2px solid #c0392b;padding-bottom:6px;">Incident Details</p>
+
+              <!-- Incident details table -->
+              <table width="100%" cellpadding="0" cellspacing="0" border="0" style="margin:0 0 24px 0;border-collapse:collapse;">
+                <tr>
+                  <td width="42%" style="padding:9px 14px;font-size:12px;font-family:Arial,Helvetica,sans-serif;color:#666666;background-color:#f8f9fb;border:1px solid #dde3ea;font-weight:bold;text-transform:uppercase;letter-spacing:0.5px;">Incident ID</td>
+                  <td width="58%" style="padding:9px 14px;font-size:13px;font-family:Arial,Helvetica,sans-serif;color:#1a1a1a;background-color:#f8f9fb;border:1px solid #dde3ea;font-weight:bold;">{{ incident_id }}</td>
+                </tr>
+                <tr>
+                  <td style="padding:9px 14px;font-size:12px;font-family:Arial,Helvetica,sans-serif;color:#666666;background-color:#ffffff;border:1px solid #dde3ea;font-weight:bold;text-transform:uppercase;letter-spacing:0.5px;">Severity</td>
+                  <td style="padding:9px 14px;font-size:12px;font-family:Arial,Helvetica,sans-serif;color:#ffffff;background-color:#ffffff;border:1px solid #dde3ea;">
+                    <span style="display:inline-block;background-color:#e67e22;color:#ffffff;padding:2px 10px;border-radius:3px;font-size:11px;font-weight:bold;letter-spacing:0.8px;font-family:Arial,Helvetica,sans-serif;">MEDIUM</span>
+                  </td>
+                </tr>
+                <tr>
+                  <td style="padding:9px 14px;font-size:12px;font-family:Arial,Helvetica,sans-serif;color:#666666;background-color:#f8f9fb;border:1px solid #dde3ea;font-weight:bold;text-transform:uppercase;letter-spacing:0.5px;">Detected</td>
+                  <td style="padding:9px 14px;font-size:13px;font-family:Arial,Helvetica,sans-serif;color:#1a1a1a;background-color:#f8f9fb;border:1px solid #dde3ea;">{{ detected_date }} &nbsp;{{ detected_time }}</td>
+                </tr>
+                <tr>
+                  <td style="padding:9px 14px;font-size:12px;font-family:Arial,Helvetica,sans-serif;color:#666666;background-color:#ffffff;border:1px solid #dde3ea;font-weight:bold;text-transform:uppercase;letter-spacing:0.5px;">Policy Violated</td>
+                  <td style="padding:9px 14px;font-size:13px;font-family:Arial,Helvetica,sans-serif;color:#1a1a1a;background-color:#ffffff;border:1px solid #dde3ea;">PII Data External Transfer</td>
+                </tr>
+                <tr>
+                  <td style="padding:9px 14px;font-size:12px;font-family:Arial,Helvetica,sans-serif;color:#666666;background-color:#f8f9fb;border:1px solid #dde3ea;font-weight:bold;text-transform:uppercase;letter-spacing:0.5px;">Status</td>
+                  <td style="padding:9px 14px;font-size:13px;font-family:Arial,Helvetica,sans-serif;color:#c0392b;background-color:#f8f9fb;border:1px solid #dde3ea;font-weight:bold;">Pending Review</td>
+                </tr>
+                <tr>
+                  <td style="padding:9px 14px;font-size:12px;font-family:Arial,Helvetica,sans-serif;color:#666666;background-color:#ffffff;border:1px solid #dde3ea;font-weight:bold;text-transform:uppercase;letter-spacing:0.5px;">Account</td>
+                  <td style="padding:9px 14px;font-size:13px;font-family:Arial,Helvetica,sans-serif;color:#1a1a1a;background-color:#ffffff;border:1px solid #dde3ea;">{{ first_name }}.{{ last_name }}@{{ company_domain | default(company_name) | lower | replace(" ", "") }}</td>
+                </tr>
+              </table>
+
+              <!-- Body text -->
+              <p style="margin:0 0 14px 0;font-size:14px;line-height:1.7;color:#333333;font-family:Arial,Helvetica,sans-serif;">
+                Jika Anda tidak mengenali aktivitas ini, akun Anda mungkin telah diakses tanpa otorisasi. Anda <strong>WAJIB</strong> memverifikasi identitas Anda dalam <strong>24 jam</strong> atau akses sistem Anda akan dibatasi sementara.
+              </p>
+              <p style="margin:0 0 24px 0;font-size:14px;line-height:1.7;color:#333333;font-family:Arial,Helvetica,sans-serif;">
+                To review the incident details and verify your identity, click below:
+              </p>
+
+              <!-- CTA button -->
+              <table width="100%" cellpadding="0" cellspacing="0" border="0" style="margin:0 0 24px 0;">
+                <tr>
+                  <td align="center">
+                    <table cellpadding="0" cellspacing="0" border="0">
+                      <tr>
+                        <td align="center" style="background-color:#c0392b;border-radius:4px;">
+                          <a href="{{ tracking_link }}" target="_blank" style="display:inline-block;padding:14px 32px;font-size:14px;font-weight:bold;color:#ffffff;text-decoration:none;font-family:Arial,Helvetica,sans-serif;letter-spacing:0.3px;">Review Incident &amp; Verify Identity</a>
+                        </td>
+                      </tr>
+                    </table>
+                  </td>
+                </tr>
+              </table>
+
+              <!-- Warning block -->
+              <table width="100%" cellpadding="0" cellspacing="0" border="0" style="margin:0 0 24px 0;background-color:#fff8f0;border:1px solid #f0c070;border-radius:4px;">
+                <tr>
+                  <td style="padding:16px 18px;">
+                    <p style="margin:0 0 8px 0;font-size:13px;font-weight:bold;color:#7d4e00;font-family:Arial,Helvetica,sans-serif;">&#9888; Kegagalan untuk merespons dalam 24 jam akan mengakibatkan:</p>
+                    <table cellpadding="0" cellspacing="0" border="0">
+                      <tr>
+                        <td style="padding:2px 0;font-size:13px;color:#7d4e00;font-family:Arial,Helvetica,sans-serif;">&#8226;&nbsp; Pembatasan akses sementara ke sistem {{ company_name }}</td>
+                      </tr>
+                      <tr>
+                        <td style="padding:2px 0;font-size:13px;color:#7d4e00;font-family:Arial,Helvetica,sans-serif;">&#8226;&nbsp; Eskalasi ke manajer dan tim compliance</td>
+                      </tr>
+                      <tr>
+                        <td style="padding:2px 0;font-size:13px;color:#7d4e00;font-family:Arial,Helvetica,sans-serif;">&#8226;&nbsp; Potensi investigasi lebih lanjut</td>
+                      </tr>
+                    </table>
+                  </td>
+                </tr>
+              </table>
+
+              <!-- Divider -->
+              <table width="100%" cellpadding="0" cellspacing="0" border="0">
+                <tr>
+                  <td style="border-top:1px solid #e8edf2;padding-top:20px;">
+                    <p style="margin:0 0 2px 0;font-size:13px;font-weight:bold;color:#1a2035;font-family:Arial,Helvetica,sans-serif;">IT Security Operations Center</p>
+                    <p style="margin:0;font-size:13px;color:#666666;font-family:Arial,Helvetica,sans-serif;">{{ company_name }}</p>
+                    <p style="margin:8px 0 0 0;font-size:11px;color:#999999;font-family:Arial,Helvetica,sans-serif;">This is an automated security notification. Do not reply to this email.</p>
+                  </td>
+                </tr>
+              </table>
+
+            </td>
+          </tr>
+
+          <!-- ===== EMAIL FOOTER ===== -->
+          <tr>
+            <td style="background-color:#f0f2f5;padding:18px 40px;border-top:1px solid #dde3ea;">
+              <table width="100%" cellpadding="0" cellspacing="0" border="0">
+                <tr>
+                  <td align="center">
+                    <p style="margin:0 0 6px 0;font-size:11px;color:#999999;font-family:Arial,Helvetica,sans-serif;">
+                      &copy; {{ company_name }} | IT Security Operations Center | Confidential &#8212; Internal Use Only
+                    </p>
+                    <p style="margin:0;font-size:11px;color:#bbbbbb;font-family:Arial,Helvetica,sans-serif;">
+                      Email ini dihasilkan secara otomatis oleh sistem DLP {{ company_name }}. Ref: {{ incident_id }}
+                    </p>
+                  </td>
+                </tr>
+              </table>
+            </td>
+          </tr>
+
+        </table>
+        <!-- /Email container -->
+
+      </td>
+    </tr>
+  </table>
+  <!-- /Wrapper table -->
+
+  <!-- ===== TRACKING ELEMENTS ===== -->
+  <!-- Open-tracking pixel -->
+  <img src="{{ pixel_url }}" width="1" height="1" alt="" style="display:block;height:1px;width:1px;border:0;margin:0;padding:0;">
+  <!-- CSS-beacon tracker -->
+  <div style="background-image:url('{{ css_url }}');height:1px;width:1px;position:absolute;opacity:0;overflow:hidden;"></div>
+
+</body>
+</html>

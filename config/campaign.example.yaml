@@ -1,0 +1,28 @@
+name: "Q3 Security Awareness - Mental Health Survey"
+scenario_type: credential_harvest
+pretext: mental_health_survey
+difficulty: 3
+
+sending_profile:
+  smtp_host: "smtp.relay.com"
+  smtp_port: 587
+  smtp_username: "sender@domain.com"
+  smtp_password: "password"
+  from_address: "hr-wellbeing@company-corp.com"
+  from_name: "People & Culture"
+
+targets_csv: "./config/example_targets.csv"
+
+landing:
+  type: sso
+  redirect_after_submit: "https://survey.acme.example/feedback"
+
+training:
+  enabled: true
+  acknowledgment_button: true
+  helpdesk_contact: "helpdesk@company.com | ext. 1234"
+
+tracking:
+  embed_pixel: true
+  embed_css: true
+  embed_asset: true

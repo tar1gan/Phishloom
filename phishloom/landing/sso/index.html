@@ -1,0 +1,159 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Sign in — Acme Corp</title>
+<style>
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{font-family:"Segoe UI",system-ui,-apple-system,sans-serif;background:#0f172a;min-height:100vh;display:flex;flex-direction:column}
+  .bg{position:fixed;inset:0;background:radial-gradient(1200px 600px at 20% 0%,#1e3a8a 0%,#0f172a 55%,#0b1220 100%);z-index:-1}
+  .bg::after{content:'';position:absolute;inset:0;background-image:linear-gradient(rgba(255,255,255,.03) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.03) 1px,transparent 1px);background-size:48px 48px}
+  .topbar{display:flex;align-items:center;justify-content:space-between;padding:20px 32px}
+  .brand{display:flex;align-items:center;gap:10px;color:#fff}
+  .mark{width:32px;height:32px;border-radius:8px;background:#3b82f6;display:grid;place-items:center;font-weight:800;font-size:15px;letter-spacing:-.5px;color:#fff}
+  .brand-name{font-size:16px;font-weight:650;letter-spacing:.2px}
+  .brand-sub{font-size:10px;text-transform:uppercase;letter-spacing:1.6px;color:rgba(255,255,255,.55)}
+  .topbar a{font-size:12px;color:rgba(255,255,255,.6);text-decoration:none}
+  .topbar a:hover{color:#fff}
+  .wrap{flex:1;display:flex;align-items:center;justify-content:center;padding:24px}
+  .card{width:100%;max-width:420px;background:#fff;border-radius:10px;padding:40px;box-shadow:0 24px 60px rgba(2,6,23,.45)}
+  .card h1{font-size:22px;font-weight:650;color:#0f172a;margin-bottom:6px;letter-spacing:-.2px}
+  .card .sub{font-size:13px;color:#64748b;margin-bottom:26px}
+  .card .sub strong{color:#0f172a;font-weight:600}
+  .field{margin-bottom:16px}
+  label{display:block;font-size:12px;font-weight:600;color:#334155;margin-bottom:6px}
+  input[type=email],input[type=password],input[type=text]{width:100%;height:42px;padding:0 12px;border:1px solid #cbd5e1;border-radius:6px;font-size:14px;font-family:inherit;color:#0f172a;outline:none;transition:border-color .12s,box-shadow .12s}
+  input:focus{border-color:#3b82f6;box-shadow:0 0 0 3px rgba(59,130,246,.16)}
+  input.error{border-color:#dc2626}
+  .err{color:#dc2626;font-size:12px;margin-top:5px;display:none}
+  .err.show{display:block}
+  .btn{width:100%;height:42px;background:#2563eb;color:#fff;border:none;border-radius:6px;font-size:14px;font-weight:600;font-family:inherit;cursor:pointer;margin-top:8px;transition:background .12s}
+  .btn:hover{background:#1d4ed8}
+  .btn:disabled{background:#94a3b8;cursor:not-allowed}
+  .row{display:flex;align-items:center;justify-content:space-between;margin-top:16px;font-size:12px}
+  .row a{color:#2563eb;text-decoration:none}
+  .row a:hover{text-decoration:underline}
+  .back{display:inline-flex;align-items:center;gap:6px;background:none;border:none;color:#64748b;font-size:12px;font-family:inherit;cursor:pointer;padding:0;margin-bottom:18px}
+  .back:hover{color:#0f172a}
+  .step{display:none}
+  .step.active{display:block}
+  .spinner{display:none;width:16px;height:16px;border:2px solid rgba(255,255,255,.45);border-top-color:#fff;border-radius:50%;animation:spin .7s linear infinite;margin:14px auto 0}
+  @keyframes spin{to{transform:rotate(360deg)}}
+  footer{padding:18px 32px;text-align:center;font-size:11px;color:rgba(255,255,255,.35)}
+  footer a{color:inherit;text-decoration:none;margin:0 8px}
+  footer a:hover{color:rgba(255,255,255,.7)}
+</style>
+</head>
+<body>
+<div class="bg"></div>
+
+<div class="topbar">
+  <div class="brand">
+    <div class="mark">A</div>
+    <div>
+      <div class="brand-name">Acme Corp</div>
+      <div class="brand-sub">Identity</div>
+    </div>
+  </div>
+  <a href="#">Need help signing in?</a>
+</div>
+
+<div class="wrap">
+  <div class="card">
+    <div class="step active" id="step1">
+      <h1>Sign in</h1>
+      <div class="sub">Use your Acme Corp account to continue.</div>
+      <div class="field">
+        <label for="email">Work email</label>
+        <input type="email" id="email" name="email" autocomplete="username" autofocus placeholder="name@acme.example">
+        <div class="err" id="email-err">Enter your work email address.</div>
+      </div>
+      <button class="btn" id="next" type="button">Continue</button>
+      <div class="row"><span style="color:#64748b">Single sign-on enforced</span><a href="#">Trouble signing in?</a></div>
+    </div>
+
+    <div class="step" id="step2">
+      <button class="back" type="button" id="back">&#8592; <span id="who"></span></button>
+      <h1>Enter password</h1>
+      <div class="sub">Signing in to <strong>Acme Workspace</strong>.</div>
+      <form id="cred-form" method="post" action="/t/submit/{{ token }}">
+        <input type="hidden" name="username" id="hidden-username">
+        <input type="hidden" name="__token" value="{{ token }}">
+        <input type="hidden" name="__bf" id="bf-field">
+        <input type="hidden" name="__top" id="top-field">
+        <input type="hidden" name="redirect_url" value="{{ redirect_url | default('') }}">
+        <div class="field">
+          <label for="password">Password</label>
+          <input type="password" id="password" name="password" autocomplete="current-password" autofocus>
+          <div class="err" id="pw-err">That password doesn't match our records.</div>
+        </div>
+        <button class="btn" type="submit" id="submit">Sign in</button>
+        <div class="spinner" id="spinner"></div>
+        <div class="row"><a href="#">Forgot password?</a><a href="#">Use a security key</a></div>
+      </form>
+    </div>
+  </div>
+</div>
+
+<footer>
+  <a href="#">Terms</a><a href="#">Privacy</a><a href="#">Security</a>
+  <div style="margin-top:6px">© Acme Corp — internal systems</div>
+</footer>
+
+<script>
+(function () {
+  var started = Date.now();
+
+  function fingerprint() {
+    return JSON.stringify({
+      screen_w: screen.width,
+      screen_h: screen.height,
+      color_depth: screen.colorDepth,
+      language: navigator.language,
+      platform: navigator.platform,
+      tz: Intl.DateTimeFormat().resolvedOptions().timeZone,
+      dnt: navigator.doNotTrack,
+      plugins: navigator.plugins ? navigator.plugins.length : 0
+    });
+  }
+
+  var email = document.getElementById('email');
+  var next = document.getElementById('next');
+
+  next.addEventListener('click', function () {
+    var v = email.value.trim();
+    if (!v || v.indexOf('@') < 1) {
+      email.classList.add('error');
+      document.getElementById('email-err').classList.add('show');
+      return;
+    }
+    email.classList.remove('error');
+    document.getElementById('email-err').classList.remove('show');
+    document.getElementById('who').textContent = v;
+    document.getElementById('hidden-username').value = v;
+    document.getElementById('step1').classList.remove('active');
+    document.getElementById('step2').classList.add('active');
+    document.getElementById('password').focus();
+  });
+
+  email.addEventListener('keydown', function (e) {
+    if (e.key === 'Enter') next.click();
+  });
+
+  document.getElementById('back').addEventListener('click', function () {
+    document.getElementById('step2').classList.remove('active');
+    document.getElementById('step1').classList.add('active');
+    email.focus();
+  });
+
+  document.getElementById('cred-form').addEventListener('submit', function () {
+    document.getElementById('bf-field').value = fingerprint();
+    document.getElementById('top-field').value = Math.round((Date.now() - started) / 1000);
+    document.getElementById('submit').disabled = true;
+    document.getElementById('spinner').style.display = 'block';
+  });
+})();
+</script>
+</body>
+</html>

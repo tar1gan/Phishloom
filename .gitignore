@@ -1,0 +1,33 @@
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.venv/
+.pytest_cache/
+.coverage
+.coverage.*
+htmlcov/
+build/
+dist/
+
+# Local configuration & secrets
+.env
+.env.local
+.env.*.local
+
+# Runtime data (campaign DB, logs, QR images, uploaded assets)
+data/*
+!data/.gitkeep
+!data/assets/
+data/assets/*
+!data/assets/.gitkeep
+*.db
+*.db-shm
+*.db-wal
+*.log
+
+# Editor / OS
+.idea/
+.vscode/
+.DS_Store
+*~

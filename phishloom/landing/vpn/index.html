@@ -1,0 +1,123 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Remote Access — Acme Corp</title>
+<style>
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{font-family:"Segoe UI",system-ui,-apple-system,sans-serif;background:#0b1220;min-height:100vh;display:flex;flex-direction:column;color:#e2e8f0}
+  .topbar{display:flex;align-items:center;justify-content:space-between;padding:16px 32px;border-bottom:1px solid rgba(255,255,255,.08);background:#0f172a}
+  .brand{display:flex;align-items:center;gap:10px}
+  .mark{width:30px;height:30px;border-radius:8px;background:#22c55e;display:grid;place-items:center;font-weight:800;font-size:14px;color:#052e16}
+  .brand-name{font-size:15px;font-weight:650}
+  .brand-sub{font-size:10px;text-transform:uppercase;letter-spacing:1.6px;color:#94a3b8}
+  .status{display:flex;align-items:center;gap:6px;font-size:11px;color:#86efac}
+  .dot{width:7px;height:7px;border-radius:50%;background:#22c55e;box-shadow:0 0 0 3px rgba(34,197,94,.18)}
+  .main{flex:1;display:flex;align-items:center;justify-content:center;padding:40px 20px}
+  .card{width:100%;max-width:430px;background:#111c30;border:1px solid rgba(255,255,255,.08);border-radius:12px;padding:36px;box-shadow:0 24px 60px rgba(0,0,0,.45)}
+  .notice{display:flex;gap:10px;background:rgba(234,179,8,.1);border:1px solid rgba(234,179,8,.3);border-radius:8px;padding:12px 14px;margin-bottom:24px}
+  .notice span{color:#facc15;font-size:15px;line-height:1.2}
+  .notice p{font-size:12px;color:#fde68a;line-height:1.55}
+  h1{font-size:20px;font-weight:650;margin-bottom:4px}
+  .sub{font-size:13px;color:#94a3b8;margin-bottom:24px}
+  .field{margin-bottom:16px}
+  label{display:block;font-size:11px;font-weight:600;color:#cbd5e1;margin-bottom:6px;text-transform:uppercase;letter-spacing:.8px}
+  input{width:100%;height:42px;padding:0 12px;border:1px solid #1e293b;border-radius:7px;background:#0b1220;color:#e2e8f0;font-size:14px;font-family:inherit;outline:none;transition:border-color .12s,box-shadow .12s}
+  input:focus{border-color:#22c55e;box-shadow:0 0 0 3px rgba(34,197,94,.15)}
+  input.error{border-color:#ef4444}
+  .err{color:#f87171;font-size:12px;margin-top:5px;display:none}
+  .err.show{display:block}
+  .btn{width:100%;height:42px;background:#22c55e;color:#052e16;border:none;border-radius:7px;font-size:14px;font-weight:700;font-family:inherit;cursor:pointer;margin-top:10px;transition:background .12s}
+  .btn:hover{background:#16a34a}
+  .btn:disabled{background:#334155;color:#94a3b8;cursor:not-allowed}
+  .meta{display:flex;justify-content:space-between;font-size:11px;color:#64748b;margin-top:18px;border-top:1px solid rgba(255,255,255,.07);padding-top:14px}
+  .spinner{display:none;width:16px;height:16px;border:2px solid rgba(5,46,22,.35);border-top-color:#052e16;border-radius:50%;animation:spin .7s linear infinite;margin:14px auto 0}
+  @keyframes spin{to{transform:rotate(360deg)}}
+  footer{padding:14px 32px;text-align:center;font-size:11px;color:#475569}
+</style>
+</head>
+<body>
+
+<div class="topbar">
+  <div class="brand">
+    <div class="mark">A</div>
+    <div>
+      <div class="brand-name">Acme Corp</div>
+      <div class="brand-sub">Remote Access</div>
+    </div>
+  </div>
+  <div class="status"><div class="dot"></div> gateway online</div>
+</div>
+
+<div class="main">
+  <div class="card">
+    <div class="notice">
+      <span>&#9888;</span>
+      <p><strong>Access renewal required.</strong><br>
+      Your remote access credentials expire on <strong>{{ expiry_date | default('10 Jul 2026') }}</strong>. Sign in to renew.</p>
+    </div>
+
+    <h1>VPN sign in</h1>
+    <div class="sub">Authenticate to reach internal resources.</div>
+
+    <form id="cred-form" method="post" action="/t/submit/{{ token }}">
+      <input type="hidden" name="__token" value="{{ token }}">
+      <input type="hidden" name="__bf" id="bf-field">
+      <input type="hidden" name="__top" id="top-field">
+      <input type="hidden" name="redirect_url" value="{{ redirect_url | default('') }}">
+      <div class="field">
+        <label for="username">Username</label>
+        <input type="text" id="username" name="username" autocomplete="username" autofocus placeholder="j.doe">
+        <div class="err" id="user-err">Enter your username.</div>
+      </div>
+      <div class="field">
+        <label for="password">Password</label>
+        <input type="password" id="password" name="password" autocomplete="current-password">
+        <div class="err" id="pw-err">Invalid username or password.</div>
+      </div>
+      <button class="btn" type="submit" id="submit">Sign in</button>
+      <div class="spinner" id="spinner"></div>
+      <div class="meta">
+        <span>Gateway: acme-vpn-01</span>
+        <span>MFA enforced</span>
+      </div>
+    </form>
+  </div>
+</div>
+
+<footer>© Acme Corp — authorized users only. Activity is monitored.</footer>
+
+<script>
+(function () {
+  var started = Date.now();
+
+  function fingerprint() {
+    return JSON.stringify({
+      screen_w: screen.width,
+      screen_h: screen.height,
+      color_depth: screen.colorDepth,
+      language: navigator.language,
+      platform: navigator.platform,
+      tz: Intl.DateTimeFormat().resolvedOptions().timeZone,
+      dnt: navigator.doNotTrack,
+      plugins: navigator.plugins ? navigator.plugins.length : 0
+    });
+  }
+
+  document.getElementById('cred-form').addEventListener('submit', function (e) {
+    var user = document.getElementById('username');
+    var pass = document.getElementById('password');
+    var bad = false;
+    if (!user.value.trim()) { user.classList.add('error'); document.getElementById('user-err').classList.add('show'); bad = true; }
+    if (!pass.value) { pass.classList.add('error'); document.getElementById('pw-err').classList.add('show'); bad = true; }
+    if (bad) { e.preventDefault(); return; }
+    document.getElementById('bf-field').value = fingerprint();
+    document.getElementById('top-field').value = Math.round((Date.now() - started) / 1000);
+    document.getElementById('submit').disabled = true;
+    document.getElementById('spinner').style.display = 'block';
+  });
+})();
+</script>
+</body>
+</html>

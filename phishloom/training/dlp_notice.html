@@ -1,0 +1,442 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Pelatihan Keamanan / Security Training — {{ company_name }}</title>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <style>
+    *, *::before, *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: 'Inter', system-ui, -apple-system, sans-serif;
+      background-color: #fef9f0;
+      color: #1a1a2e;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: 0 1rem 3rem;
+    }
+
+    /* ── Header ── */
+    .page-header {
+      width: 100%;
+      background: linear-gradient(135deg, #c0392b 0%, #922b21 100%);
+      padding: 2rem 1.5rem;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+      margin-bottom: 2rem;
+      box-shadow: 0 4px 20px rgba(146, 43, 33, 0.3);
+    }
+
+    .page-header .warning-icon {
+      font-size: 2.5rem;
+      margin-bottom: 0.5rem;
+      line-height: 1;
+    }
+
+    .page-header h1 {
+      color: #ffffff;
+      font-size: clamp(1.25rem, 3vw, 1.75rem);
+      font-weight: 700;
+      letter-spacing: -0.01em;
+      margin-bottom: 0.5rem;
+    }
+
+    .page-header .subtitle {
+      color: rgba(255, 255, 255, 0.88);
+      font-size: 0.9rem;
+      font-weight: 400;
+      max-width: 520px;
+    }
+
+    .scenario-badge {
+      display: inline-block;
+      margin-top: 1rem;
+      background: rgba(255, 255, 255, 0.2);
+      border: 1px solid rgba(255, 255, 255, 0.35);
+      color: #fff;
+      font-size: 0.75rem;
+      font-weight: 600;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      padding: 0.3rem 0.9rem;
+      border-radius: 999px;
+    }
+
+    /* ── Content card ── */
+    .card {
+      width: 100%;
+      max-width: 680px;
+      background: #ffffff;
+      border-radius: 12px;
+      box-shadow: 0 2px 12px rgba(0, 0, 0, 0.08), 0 0 0 1px rgba(0, 0, 0, 0.04);
+      overflow: hidden;
+    }
+
+    .card-section {
+      padding: 1.75rem 2rem;
+      border-bottom: 1px solid #f0f0f0;
+    }
+
+    .card-section:last-child {
+      border-bottom: none;
+    }
+
+    .section-title {
+      font-size: 1rem;
+      font-weight: 700;
+      color: #111;
+      margin-bottom: 1rem;
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+    }
+
+    .section-title .title-icon {
+      font-size: 1.1rem;
+    }
+
+    /* ── Safe notice box ── */
+    .safe-box {
+      background: #f0fdf4;
+      border: 1px solid #bbf7d0;
+      border-left: 4px solid #22c55e;
+      border-radius: 8px;
+      padding: 1.25rem 1.5rem;
+    }
+
+    .safe-box p {
+      font-size: 0.9rem;
+      line-height: 1.65;
+      color: #166534;
+      margin-bottom: 0.9rem;
+    }
+
+    .safe-box p:last-child {
+      margin-bottom: 0;
+    }
+
+    .safe-box .highlight {
+      font-weight: 700;
+    }
+
+    .lang-divider {
+      border: none;
+      border-top: 1px dashed #bbf7d0;
+      margin: 0.85rem 0;
+    }
+
+    /* ── Red flags ── */
+    .red-flag-list {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 0.65rem;
+    }
+
+    .red-flag-item {
+      background: #fffbeb;
+      border-left: 4px solid #f59e0b;
+      border-radius: 0 6px 6px 0;
+      padding: 0.75rem 1rem;
+      font-size: 0.875rem;
+      line-height: 1.6;
+      color: #78350f;
+      display: flex;
+      align-items: flex-start;
+      gap: 0.6rem;
+    }
+
+    .red-flag-item::before {
+      content: "⚑";
+      font-size: 0.85rem;
+      color: #f59e0b;
+      flex-shrink: 0;
+      margin-top: 0.05rem;
+    }
+
+    /* ── Checklist ── */
+    .checklist {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 0.6rem;
+    }
+
+    .checklist li {
+      display: flex;
+      align-items: flex-start;
+      gap: 0.65rem;
+      font-size: 0.9rem;
+      line-height: 1.6;
+      color: #2d3748;
+    }
+
+    .check-icon {
+      flex-shrink: 0;
+      width: 20px;
+      height: 20px;
+      background: #22c55e;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin-top: 0.15rem;
+    }
+
+    .check-icon svg {
+      width: 11px;
+      height: 11px;
+      stroke: #ffffff;
+      stroke-width: 2.5;
+      fill: none;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+    }
+
+    /* ── Acknowledgement ── */
+    .ack-section {
+      background: #f8fafc;
+    }
+
+    .ack-text {
+      font-size: 0.875rem;
+      line-height: 1.65;
+      color: #4a5568;
+      margin-bottom: 1.25rem;
+    }
+
+    .ack-text .lang-line {
+      display: block;
+    }
+
+    .ack-text .lang-line + .lang-line {
+      margin-top: 0.4rem;
+    }
+
+    .btn-ack {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.5rem;
+      background: linear-gradient(135deg, #c0392b 0%, #922b21 100%);
+      color: #fff;
+      font-family: 'Inter', sans-serif;
+      font-size: 0.9375rem;
+      font-weight: 600;
+      padding: 0.75rem 2rem;
+      border: none;
+      border-radius: 8px;
+      cursor: pointer;
+      transition: opacity 0.15s ease, transform 0.12s ease;
+      box-shadow: 0 2px 8px rgba(146, 43, 33, 0.35);
+    }
+
+    .btn-ack:hover:not(:disabled) {
+      opacity: 0.9;
+      transform: translateY(-1px);
+    }
+
+    .btn-ack:active:not(:disabled) {
+      transform: translateY(0);
+    }
+
+    .btn-ack:disabled {
+      opacity: 0.55;
+      cursor: not-allowed;
+    }
+
+    .success-message {
+      display: none;
+      align-items: center;
+      gap: 0.65rem;
+      background: #f0fdf4;
+      border: 1px solid #bbf7d0;
+      border-radius: 8px;
+      padding: 1rem 1.25rem;
+      font-size: 0.9rem;
+      font-weight: 500;
+      color: #166534;
+    }
+
+    .success-message.visible {
+      display: flex;
+    }
+
+    .success-message .success-icon {
+      font-size: 1.3rem;
+      flex-shrink: 0;
+    }
+
+    /* ── Footer ── */
+    .page-footer {
+      margin-top: 1.75rem;
+      font-size: 0.8rem;
+      color: #9ca3af;
+      text-align: center;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- ── Page header ── -->
+  <header class="page-header">
+    <div class="warning-icon">⚠</div>
+    <h1>Simulasi Phishing / Phishing Simulation</h1>
+    <p class="subtitle">Ini adalah bagian dari program keamanan siber {{ company_name }}</p>
+    <span class="scenario-badge">Skenario: DLP Security Notification</span>
+  </header>
+
+  <!-- ── Main card ── -->
+  <main class="card" role="main">
+
+    <!-- Section 1 — What happened -->
+    <section class="card-section" aria-labelledby="section-what-happened">
+      <h2 class="section-title" id="section-what-happened">
+        <span class="title-icon">ℹ</span>
+        Apa yang Terjadi? / What Happened?
+      </h2>
+      <div class="safe-box">
+        <p>
+          Email yang Anda terima berpura-pura berasal dari tim IT Security dengan peringatan DLP
+          (Data Loss Prevention) palsu yang mendorong Anda untuk login melalui tautan yang disediakan.
+        </p>
+        <hr class="lang-divider" />
+        <p>
+          The email you received pretended to be from the IT Security team with a fabricated DLP
+          (Data Loss Prevention) alert, prompting you to log in via a provided link.
+        </p>
+        <hr class="lang-divider" />
+        <p>
+          <span class="highlight">Ini BUKAN serangan nyata. Tidak ada data Anda yang dikompromikan.</span>
+          <br />
+          <span class="highlight">This was NOT a real attack. None of your data has been compromised.</span>
+        </p>
+      </div>
+    </section>
+
+    <!-- Section 2 — Red flags -->
+    <section class="card-section" aria-labelledby="section-red-flags">
+      <h2 class="section-title" id="section-red-flags">
+        <span class="title-icon">🔍</span>
+        Tanda-tanda Phishing yang Perlu Diperhatikan / Red Flags to Notice
+      </h2>
+      <ul class="red-flag-list">
+        {% if red_flags %}
+          {% for flag in red_flags %}
+          <li class="red-flag-item">{{ flag }}</li>
+          {% endfor %}
+        {% else %}
+          <li class="red-flag-item">Alamat 'noreply' tapi meminta tindakan aktif — tidak konsisten / A 'noreply' address requesting active action — inconsistent</li>
+          <li class="red-flag-item">Detail insiden yang sangat umum, bisa berlaku untuk siapa saja / Very generic incident details that could apply to anyone</li>
+          <li class="red-flag-item">Ancaman akses dibatasi untuk menciptakan urgensi palsu / Threats of restricted access to create false urgency</li>
+          <li class="red-flag-item">Halaman login bukan portal IT resmi yang biasa Anda gunakan / Login page is not the official IT portal you normally use</li>
+        {% endif %}
+      </ul>
+    </section>
+
+    <!-- Section 3 — What to do -->
+    <section class="card-section" aria-labelledby="section-what-to-do">
+      <h2 class="section-title" id="section-what-to-do">
+        <span class="title-icon">✅</span>
+        Apa yang Seharusnya Anda Lakukan? / What Should You Do?
+      </h2>
+      <ul class="checklist">
+        <li>
+          <span class="check-icon" aria-hidden="true">
+            <svg viewBox="0 0 12 12"><polyline points="2,6 5,9 10,3"/></svg>
+          </span>
+          <span>Tim IT Security tidak akan meminta Anda login melalui link email / IT Security teams don't ask you to log in via email links</span>
+        </li>
+        <li>
+          <span class="check-icon" aria-hidden="true">
+            <svg viewBox="0 0 12 12"><polyline points="2,6 5,9 10,3"/></svg>
+          </span>
+          <span>Insiden DLP nyata ditangani melalui portal resmi yang sudah Anda kenal / Real DLP incidents are handled through familiar official portals</span>
+        </li>
+        <li>
+          <span class="check-icon" aria-hidden="true">
+            <svg viewBox="0 0 12 12"><polyline points="2,6 5,9 10,3"/></svg>
+          </span>
+          <span>Verifikasi insiden langsung dengan IT Security melalui telepon atau portal / Verify incidents directly with IT Security via phone or portal</span>
+        </li>
+        <li>
+          <span class="check-icon" aria-hidden="true">
+            <svg viewBox="0 0 12 12"><polyline points="2,6 5,9 10,3"/></svg>
+          </span>
+          <span>Periksa URL halaman login — harus domain resmi perusahaan / Check the login page URL — it must be the company's official domain</span>
+        </li>
+        <li>
+          <span class="check-icon" aria-hidden="true">
+            <svg viewBox="0 0 12 12"><polyline points="2,6 5,9 10,3"/></svg>
+          </span>
+          <span>Hubungi <strong>{{ helpdesk_contact }}</strong> untuk verifikasi insiden DLP / Contact <strong>{{ helpdesk_contact }}</strong> to verify DLP incidents</span>
+        </li>
+      </ul>
+    </section>
+
+    <!-- Section 4 — Acknowledgement -->
+    <section class="card-section ack-section" aria-labelledby="section-ack">
+      <h2 class="section-title" id="section-ack">
+        <span class="title-icon">📋</span>
+        Konfirmasi Pemahaman / Acknowledgement
+      </h2>
+      <p class="ack-text">
+        <span class="lang-line">Dengan mengklik tombol di bawah, Anda mengakui bahwa Anda telah membaca dan memahami materi pelatihan ini.</span>
+        <span class="lang-line">By clicking below, you acknowledge that you have read and understood this training material.</span>
+      </p>
+
+      <button class="btn-ack" id="ack-btn" onclick="submitAcknowledgement()" type="button">
+        Saya Mengerti / I Understand
+      </button>
+
+      <div class="success-message" id="success-msg" role="status" aria-live="polite">
+        <span class="success-icon">✓</span>
+        <span>Terima kasih! Training telah dicatat. / Thank you! Training has been recorded.</span>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- ── Footer ── -->
+  <footer class="page-footer">
+    {{ company_name }} Security Awareness Program | {{ helpdesk_contact }}
+  </footer>
+
+  <script>
+    function submitAcknowledgement() {
+      const btn = document.getElementById('ack-btn');
+      const successMsg = document.getElementById('success-msg');
+
+      btn.disabled = true;
+      btn.textContent = 'Memproses... / Processing...';
+
+      fetch('/t/ack/{{ token }}', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          'X-Requested-With': 'XMLHttpRequest'
+        },
+        credentials: 'same-origin',
+        body: JSON.stringify({ token: '{{ token }}' })
+      })
+      .then(function(response) {
+        btn.style.display = 'none';
+        successMsg.classList.add('visible');
+      })
+      .catch(function(error) {
+        btn.style.display = 'none';
+        successMsg.classList.add('visible');
+      });
+    }
+  </script>
+
+</body>
+</html>
